@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block content %}
+
+<div id="content" class="app-content" style="padding: 20px">
+
+    <!-- Nội dung -->
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 text-center p-4">
+
+                <!-- Icon -->
+                <div class="mb-3">
+                    <i class="la la-ban text-danger" style="font-size: 60px;"></i>
+                </div>
+
+                <!-- Title -->
+                <h3 class="text-danger fw-bold mb-3">
+                    Bạn không có quyền truy cập
+                </h3>
+
+                <!-- Message -->
+                <p class="text-muted mb-4">
+                    Bạn không được cấp quyền để truy cập chức năng này.<br>
+                    Vui lòng liên hệ quản trị viên nếu bạn nghĩ đây là nhầm lẫn.
+                </p>
+
+                <!-- Actions -->
+                <div>
+                    <a href="{% url 'trang-chu:trang-chu' %}" class="btn btn-primary px-4 me-2">
+                        <i class="la la-home"></i> Về trang chủ
+                    </a>
+
+                    <a href="javascript:history.back()" class="btn btn-secondary px-4">
+                        <i class="la la-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

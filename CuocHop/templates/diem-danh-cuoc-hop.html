@@ -1,0 +1,246 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block content %}
+
+<div id="content" class="app-content" style="padding:20px">
+
+    <!-- Breadcrumb -->
+    <div class="row page-titles mx-0 shadow-sm rounded bg-white p-3 mb-4">
+        <div class="col-sm-6">
+            <h4 class="mb-0 fw-bold text-primary">Điểm danh cuộc họp</h4>
+        </div>
+        <div class="col-sm-6 d-flex justify-content-sm-end align-items-center">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item">Cuộc họp</li>
+                <li class="breadcrumb-item active">Điểm danh</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <form id="diemDanhForm" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- SELECT CUỘC HỌP -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Chọn cuộc họp</label>
+                    <select name="CuocHopId" id="cuocHopSelect" class="form-control" required>
+                        <option value="" selected hidden>-- Chọn cuộc họp --</option>
+                        {% for ch in cuoc_hop %}
+                        <option 
+                            value="{{ ch.CuocHopId }}"
+                            data-tieude="{{ ch.TieuDe }}"
+                            data-ngay="{{ ch.NgayHop }}"
+                            data-batdau="{{ ch.GioBatDau }}"
+                            data-ketthuc="{{ ch.GioKetThuc }}"
+                            data-phong="{{ ch.PhongHop }}"
+                            data-chutri="{{ ch.ChuTriCuocHop }}"
+                            data-nhansu="{{ ch.NhanSu }}"
+                        >
+                            {{ ch.TieuDe }} ({{ ch.NgayHop }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- THÔNG TIN CUỘC HỌP -->
+                <div id="meetingInfo" class="alert alert-info mt-3" style="display:none;">
+                    <p><strong>Tiêu đề:</strong> <span id="infoTieude"></span></p>
+                    <p><strong>Ngày họp:</strong> <span id="infoNgay"></span></p>
+                    <p><strong>Thời gian:</strong> <span id="infoTime"></span></p>
+                    <p><strong>Phòng:</strong> <span id="infoPhong"></span></p>
+                    <p><strong>Chủ trì:</strong> <span id="infoChuTri"></span></p>
+                    <p><strong>Nhân sự:</strong> <span id="infoNhanSu"></span></p>
+                </div>
+
+                <!-- FILE CSV -->
+                <div class="row g-3 mt-2">
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Upload file CSV</label>
+                        <input type="file" name="file_csv" class="form-control" accept=".csv" required>
+                    </div>
+                </div>
+
+                <!-- BUTTON -->
+                <div class="mt-4 text-end">
+                    <button type="button" class="btn btn-secondary px-4 me-2" onclick="checkData()">
+                        <i class="fa fa-eye me-1"></i> Hiển thị kết quả
+                    </button>
+
+                    <button type="button" class="btn btn-primary px-4" onclick="submitSave()">
+                        <i class="fa fa-save me-1"></i> Lưu điểm danh
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- KẾT QUẢ CSV -->
+    <div class="card shadow-sm border-0" id="csvTableCard" style="display:none;">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0 text-success">
+                    <i class="fa fa-table me-1"></i> Dữ liệu CSV
+                </h5>
+                <span class="badge bg-primary" id="csvRowCount">0 dòng</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover text-center" id="csvTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Họ tên</th>
+                            <th>Thời gian vào</th>
+                            <th>Thời gian ra</th>
+                            <th>Thời lượng</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <p><strong>ID cuộc họp:</strong> <span id="selectedLichHopId"></span></p>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+
+<script>
+// HIỂN THỊ THÔNG TIN CUỘC HỌP
+document.getElementById("cuocHopSelect").addEventListener("change", function () {
+    const selected = this.options[this.selectedIndex];
+    if (!selected.value) return;
+
+    document.getElementById("meetingInfo").style.display = "block";
+
+    document.getElementById("infoTieude").textContent = selected.dataset.tieude;
+    document.getElementById("infoNgay").textContent = selected.dataset.ngay;
+    document.getElementById("infoTime").textContent =
+        selected.dataset.batdau + " - " + selected.dataset.ketthuc;
+    document.getElementById("infoPhong").textContent = selected.dataset.phong;
+    document.getElementById("infoChuTri").textContent = selected.dataset.chutri;
+    document.getElementById("infoNhanSu").textContent = selected.dataset.nhansu;
+});
+
+
+// PREVIEW CSV
+function checkData() {
+    const form = document.getElementById("diemDanhForm");
+    const selectValue = document.getElementById("cuocHopSelect").value;
+    const fileInput = form.querySelector("input[name='file_csv']");
+
+    if (!selectValue) {
+        alert("Vui lòng chọn cuộc họp!");
+        return;
+    }
+
+    if (!fileInput.files.length) {
+        alert("Vui lòng chọn file CSV!");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("action", "display");
+    formData.append("CuocHopId", selectValue);
+    formData.append("file_csv", fileInput.files[0]);
+    formData.append("csrfmiddlewaretoken", form.querySelector("[name='csrfmiddlewaretoken']").value);
+
+    fetch("{% url 'cuoc-hop:preview_csv' %}", {
+        method: "POST",
+        body: formData
+    })
+    .then(resp => resp.json())
+    .then(renderCSV)
+    .catch(() => alert("Lỗi khi kiểm tra dữ liệu!"));
+}
+
+
+// SAVE
+function submitSave() {
+    const form = document.getElementById("diemDanhForm");
+    const selectValue = document.getElementById("cuocHopSelect").value;
+    const fileInput = form.querySelector("input[name='file_csv']");
+
+    if (!selectValue || !fileInput.files.length) {
+        alert("Vui lòng chọn đủ dữ liệu!");
+        return;
+    }
+
+    if (!confirm("Bạn có chắc muốn lưu?")) return;
+
+    const formData = new FormData();
+    formData.append("CuocHopId", selectValue);
+    formData.append("file_csv", fileInput.files[0]);
+    formData.append("csrfmiddlewaretoken", form.querySelector("[name='csrfmiddlewaretoken']").value);
+
+    fetch("{% url 'cuoc-hop:luu_diem_danh' %}", {
+        method: "POST",
+        body: formData
+    })
+    .then(resp => resp.json())
+    .then(renderCSV)
+    .catch(() => alert("Lỗi khi lưu!"));
+}
+
+
+// RENDER TABLE
+function renderCSV(data) {
+    if (data.status !== "success") {
+        alert(data.message);
+        return;
+    }
+
+    const tbody = document.querySelector("#csvTable tbody");
+    tbody.innerHTML = "";
+
+    data.ket_qua.forEach(row => {
+        const tr = document.createElement("tr");
+
+        const parts = row.duration.split(":").map(Number);
+        const totalMinutes = parts[0] * 60 + parts[1];
+
+        const isPresent = totalMinutes >= 5;
+        const status = isPresent ? "Có mặt" : "Vắng";
+
+        const cols = [row.ten, row.time_in, row.time_out, row.duration, status];
+
+        cols.forEach((col, i) => {
+            const td = document.createElement("td");
+            td.textContent = col;
+
+            if (i === 4) {
+                td.style.fontWeight = "bold";
+                td.style.color = isPresent ? "green" : "red";
+            }
+
+            tr.appendChild(td);
+        });
+
+        if (!isPresent) {
+            tr.style.backgroundColor = "#ffe6e6";
+        }
+
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("csvRowCount").textContent = data.ket_qua.length + " dòng";
+    document.getElementById("selectedLichHopId").textContent =
+        document.getElementById("cuocHopSelect").value;
+    document.getElementById("csvTableCard").style.display = "block";
+}
+</script>
+
+{% endblock %}

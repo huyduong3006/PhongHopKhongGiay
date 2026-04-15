@@ -1,0 +1,236 @@
+{% extends "QuanTri/layout.html" %}
+{% load static %}
+{% block content %}
+
+<div id="content" class="app-content" style="padding: 20px">
+
+    <!-- Breadcrumb -->
+    <div class="row page-titles mx-0 shadow-sm">
+        <div class="col-sm-6 p-md-0">
+            <div class="welcome-text">
+                <h4>DANH SÁCH NHÂN SỰ</h4>
+            </div>
+        </div>
+        <div class="col-sm-6 p-md-0 d-flex justify-content-sm-end mt-2 mt-sm-0">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">Trang chủ</a></li>
+                <li class="breadcrumb-item active"><a href="javascript:void(0);">Nhân sự</a></li>
+                <li class="breadcrumb-item active"><a href="javascript:void(0);">Danh sách nhân sự</a></li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div id="list-view" class="tab-pane fade active show">
+                <div class="card shadow-sm border-0">
+
+                    <!-- HEADER -->
+                    <div
+                        class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0 fw-semibold">
+                            Danh sách nhân sự
+                        </h4>
+
+                        <a href="{% url 'admin:them-nhan-su' %}"
+                            class="btn btn-primary btn-sm">
+                            <i class="la la-plus me-1"></i> Thêm nhân sự
+                        </a>
+                    </div>
+
+                    <!-- BODY -->
+                    <div class="card-body">
+
+                        <div class="table-responsive">
+                            <table id="example3"
+                                class="table table-hover align-middle table-striped table-bordered mb-0 text-center">
+                                    <thead>
+                                        <tr>
+                                            <th>Hình ảnh</th>
+                                            <th>ID</th>
+                                            <th>Mã nhân sự</th>
+                                            <th>Họ tên</th>
+                                            <th>Email</th>
+                                            <th>Điện thoại</th>
+                                            <th>Chức vụ</th>
+                                            <th>Phòng ban</th>
+                                            <th>Trạng thái</th>
+                                            <th>Hành động</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {% if ds and ds|length > 0 %}
+                                        {% for item in ds %}
+                                        <tr>
+                                            <td>
+                                                {% if item.HinhAnh %}
+                                                    <img class="rounded-circle" width="35"
+                                                         src="{% static item.HinhAnh %}" alt="">
+                                                {% else %}
+                                                    <img class="rounded-circle" width="35"
+                                                         src="{% static 'img/avatar-default.png' %}" alt="">
+                                                {% endif %}
+                                            </td>
+
+                                            <td><strong>{{ item.Id }}</strong></td>
+                                            <td>{{ item.MaSoNhanSu }}</td>
+                                            <td>{{ item.HoTen }}</td>
+                                            <td>{{ item.Email }}</td>
+                                            <td>{{ item.DienThoai }}</td>
+                                            <td>{{ item.ChucVu }}</td>
+                                            <td>{{ item.TenPhongBan  }}</td>
+
+                                            <td>
+                                                {% if item.TrangThai == 1 %}
+                                                    <span class="badge bg-success">Hoạt động</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Ngừng</span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td>
+                                                <a href="javascript:void(0);" 
+                                                   class="btn btn-sm btn-primary btnEdit"
+                                                   data-id="{{ item.Id }}">
+                                                    <i class="la la-pencil"></i>
+                                                </a>
+
+                                                <a href="javascript:void(0);" 
+                                                   class="btn btn-sm btn-danger btnRemove"
+                                                   data-id="{{ item.Id }}">
+                                                    <i class="la la-trash-o"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHỈNH SỬA NHÂN SỰ -->
+    <div class="modal fade" id="capNhatModalToggle" tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0 rounded-3">
+
+                <div class="modal-header bg-primary">
+                    <h4 class="modal-title mb-0 text-white">CHỈNH SỬA NHÂN SỰ</h4>
+                    <button type="button" class="close text-white"
+                            data-dismiss="modal">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="formCapNhatNhanSu">
+                        <input type="hidden" id="Id" name="Id">
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-semibold">Mã nhân sự</label>
+                                <input type="text" class="form-control"
+                                       id="MaSoNhanSu" name="MaSoNhanSu" required readonly>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-semibold">Họ tên</label>
+                                <input type="text" class="form-control"
+                                       id="HoTen" name="HoTen" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Email</label>
+                                <input type="email" class="form-control"
+                                       id="Email" name="Email">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Điện thoại</label>
+                                <input type="text" class="form-control"
+                                       id="DienThoai" name="DienThoai">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Chức vụ</label>
+                                <input type="text" class="form-control"
+                                       id="ChucVu" name="ChucVu">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Phòng ban</label>
+                                <input type="hidden" id="MaSoPhongBan" name="MaSoPhongBan">
+                                <input type="text" class="form-control" id="TenPhongBan">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Hình ảnh</label>
+                            <input type="file" class="form-control" id="HinhAnh"
+                                   name="HinhAnh" accept="image/*">
+
+                            <div class="mt-3 text-center">
+                                <img id="previewImage"
+                                     src="{% static 'img/avatar-default.png' %}"
+                                     class="img-thumbnail rounded"
+                                     style="max-width: 120px; display: none;">
+                            </div>
+
+                            <input type="hidden" id="HinhAnhCu" name="HinhAnhCu">
+                        </div>
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary"
+                            id="btnLuuCapNhat">Lưu</button>
+                    <button type="button" class="btn btn-secondary"
+                            data-dismiss="modal">Đóng</button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+<script>
+    var csrf_token = '{{ csrf_token }}';
+</script>
+
+<script src="{% static 'my_js/nhan_su.js' %}"></script>
+
+<script>
+    document.getElementById('HinhAnh').addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('previewImage');
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block content %}
+
+<div id="content" class="app-content" style="padding:20px">
+
+    <!-- Header -->
+    <h3 class="fw-bold mb-4 text-center">
+        TẠO BIÊN BẢN CUỘC HỌP
+    </h3>
+
+    <form method="post" id="formBienBanAI" class="p-4 border rounded bg-white">
+        {% csrf_token %}
+
+        <!-- ===================== -->
+        <!-- CHỌN CUỘC HỌP -->
+        <!-- ===================== -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Chọn cuộc họp</label>
+
+            <select id="cuocHopSelect"
+                    name="cuoc_hop_id"
+                    class="form-control selectpicker"
+                    data-live-search="true">
+
+                <option value="">-- Chọn cuộc họp --</option>
+
+                {% for lh in ds_cuoc_hop %}
+                <option value="{{ lh.CuocHopId }}"
+                        data-pdf="{{ lh.DuongDan }}"
+                        data-tieude="{{ lh.TieuDe }}"
+                        data-ngay="{{ lh.NgayHop }}"
+                        data-giobatdau="{{ lh.GioBatDau }}"
+                        data-gioketthuc="{{ lh.GioKetThuc }}"
+                        data-phong="{{ lh.PhongHop }}"
+                        data-chutri="{{ lh.ChuTriCuocHop }}"
+                        data-nhansu="{{ lh.NhanSu }}"
+                        data-noidung="{{ lh.NoiDung|escape }}">
+                    {{ lh.TieuDe }} | {{ lh.NgayHop }} | {{ lh.GioBatDau }} - {{ lh.GioKetThuc }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- ===================== -->
+        <!-- THÔNG TIN CUỘC HỌP -->
+        <!-- ===================== -->
+        <div id="thongTinCuocHop" class="border rounded p-3 bg-light mb-4" style="display:none">
+            <h5 class="fw-bold text-primary mb-3">THÔNG TIN CUỘC HỌP</h5>
+
+            <p><b>Tiêu đề:</b> <span id="tt_tieude"></span></p>
+            <p><b>Ngày họp:</b> <span id="tt_ngay"></span></p>
+            <p><b>Thời gian:</b> <span id="tt_thoigian"></span></p>
+            <p><b>Phòng họp:</b> <span id="tt_phong"></span></p>
+            <p><b>Chủ trì:</b> <span id="tt_chutri"></span></p>
+            <p><b>Thành phần:</b> <span id="tt_nhansu"></span></p>
+
+            <p><b>Nội dung:</b></p>
+            <div id="tt_noidung" class="border p-2 bg-white"></div>
+
+            
+
+            <p class="mt-2">
+                <b>File đính kèm:</b>
+                <a id="linkFilePdf" href="javascript:void(0)">Chưa có file</a>
+            </p>
+        </div>
+
+        <!-- ===================== -->
+        <!-- GÓP Ý -->
+        <!-- ===================== -->
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Góp ý / Nhận xét</label>
+            <textarea name="GopY" class="form-control" rows="6"></textarea>
+        </div>
+
+        <div id="nlpResult"
+            class="border rounded p-3 bg-light mb-4"
+            style="display:none">
+
+            <p class="mt-3"><b>Nội dung sau khi AI xử lý:</b></p>
+
+            <div id="tt_noidung_nlp"
+                class="border rounded p-3 bg-white"
+                style="min-height:120px">
+                <span class="text-muted">Chưa xử lý NLP</span>
+            </div>
+            
+            <p class="mt-3">Ý kiến/ góp ý sau khi xử lý NLP:</p>
+
+            <div id="tt_ykien_nlp"
+                class="border rounded p-3 bg-white"
+                style="min-height:120px">
+                <span class="text-muted">Chưa xử lý NLP</span>
+            </div>
+        </div>
+
+        <!-- ===================== -->
+        <!-- BUTTON -->
+        <!-- ===================== -->
+        <div class="text-center mb-4">
+            <button type="button" id="btnTaoBienBanAI" class="btn btn-success px-5">
+                Tạo biên bản AI
+            </button>
+        </div>
+
+        <!-- ===================== -->
+        <!-- EDITOR -->
+        <!-- ===================== -->
+        <div>
+            <label class="form-label fw-semibold">Biên bản (AI)</label>
+            <div id="bienBanEditor" class="border rounded p-3" style="min-height:300px"></div>
+        </div>
+
+        <!-- ===================== -->
+        <!-- EXPORT -->
+        <!-- ===================== -->
+        <div class="text-center mt-3">
+            <button type="button" id="btnXuatPDF" class="btn btn-danger px-5">
+                Xuất PDF
+            </button>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+<script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+
+<script src="{% static 'my_js/tao_bien_ban_ai.js' %}"></script> 
+
+{% endblock %}

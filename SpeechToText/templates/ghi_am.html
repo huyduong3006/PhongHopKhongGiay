@@ -1,0 +1,193 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="app-content p-4">
+    <div class="d-flex justify-content-between mb-4">
+        <h3 class="fw-bold">Ghi âm cuộc họp</h3>
+        <span id="status" class="badge bg-secondary px-3 py-2">Sẵn sàng</span>
+    </div>
+
+    <div class="card shadow-sm border-0" style="border-radius:16px;">
+        <div class="card-body p-4">
+
+            <!-- Nút ghi âm -->
+            <button id="recordBtn" class="btn btn-danger w-100 mb-3 py-3 fs-5">
+                <i class="bi bi-mic-fill"></i> BẮT ĐẦU GHI ÂM
+            </button>
+
+            <button id="stopBtn" class="btn btn-success w-100 mb-4 py-3 fs-5 d-none">
+                <i class="bi bi-stop-fill"></i> KẾT THÚC GHI ÂM
+            </button>
+
+            <!-- Thanh tiến trình thời gian -->
+            <div id="timerSection" class="mb-3 d-none">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span id="timer">00:00</span>
+                    <span id="duration">Đang ghi...</span>
+                </div>
+                <div class="progress" style="height:6px;">
+                    <div id="progressBar" class="progress-bar bg-danger" style="width:0%"></div>
+                </div>
+            </div>
+
+            <!-- Audio preview -->
+            <audio id="audioPreview" class="w-100 mb-3" controls style="display:none"></audio>
+
+            <!-- Đặt tên file -->
+            <div id="saveSection" class="mb-3 d-none">
+                <label class="fw-bold mb-2">Đặt tên file ghi âm</label>
+                <div class="input-group">
+                    <input type="text" id="fileName" class="form-control" placeholder="Tên cuộc họp">
+                    <button id="saveBtn" class="btn btn-primary">Lưu vào DB</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    let mediaRecorder;
+    let audioChunks = [];
+    let audioUrl = null;
+    let timerInterval = null;
+    let seconds = 0;
+
+    const recordBtn = document.getElementById("recordBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const audioPreview = document.getElementById("audioPreview");
+    const saveSection = document.getElementById("saveSection");
+    const fileNameInput = document.getElementById("fileName");
+    const saveBtn = document.getElementById("saveBtn");
+    const status = document.getElementById("status");
+    const timerSection = document.getElementById("timerSection");
+    const timerEl = document.getElementById("timer");
+    const progressBar = document.getElementById("progressBar");
+
+    // Format thời gian
+    function formatTime(s) {
+        const min = Math.floor(s / 60).toString().padStart(2, '0');
+        const sec = (s % 60).toString().padStart(2, '0');
+        return `${min}:${sec}`;
+    }
+
+    // Bắt đầu ghi âm
+    recordBtn.onclick = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+            seconds = 0;
+
+            mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+
+            mediaRecorder.onstop = () => {
+                clearInterval(timerInterval);
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                audioUrl = URL.createObjectURL(audioBlob);
+                audioPreview.src = audioUrl;
+                audioPreview.style.display = "block";
+
+                saveSection.classList.remove("d-none");
+                timerSection.classList.add("d-none");
+                recordBtn.classList.add("d-none");
+                stopBtn.classList.add("d-none");
+
+                status.innerText = "Đã ghi xong";
+                status.className = "badge bg-info px-3 py-2";
+            };
+
+            mediaRecorder.start();
+            recordBtn.classList.add("d-none");
+            stopBtn.classList.remove("d-none");
+            timerSection.classList.remove("d-none");
+
+            status.innerText = "Đang ghi âm...";
+            status.className = "badge bg-danger px-3 py-2";
+
+            // Timer
+            timerInterval = setInterval(() => {
+                seconds++;
+                timerEl.textContent = formatTime(seconds);
+                // Progress giả (tăng dần đến 95%)
+                const progress = Math.min((seconds / 300) * 95, 95); // max 5 phút giả
+                progressBar.style.width = `${progress}%`;
+            }, 1000);
+
+        } catch (err) {
+            alert("Không thể truy cập micro: " + err.message);
+        }
+    };
+
+    // Kết thúc ghi âm
+    stopBtn.onclick = () => {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+            mediaRecorder.stop();
+            mediaRecorder.stream.getTracks().forEach(track => track.stop());
+        }
+    };
+
+    // Lưu file vào DB
+    saveBtn.onclick = async () => {
+        const newName = fileNameInput.value.trim();
+        if (!newName) {
+            alert("Vui lòng nhập tên file");
+            return;
+        }
+        if (!audioUrl) {
+            alert("Không có file ghi âm");
+            return;
+        }
+
+        status.innerText = "Đang lưu...";
+        status.className = "badge bg-warning px-3 py-2";
+
+        const audioBlob = await fetch(audioUrl).then(r => r.blob());
+        const formData = new FormData();
+        formData.append("audio_file", audioBlob, "recording.webm");
+        formData.append("new_name", newName);
+
+        try {
+            const res = await fetch("{% url 'speech-to-text:luu_file' %}", {
+                method: "POST",
+                headers: { "X-CSRFToken": getCookie("csrftoken") },
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if (data.ketqua === 1) {
+                status.innerText = "Đã lưu thành công";
+                status.className = "badge bg-success px-3 py-2";
+                alert("File đã được lưu vào database!");
+            } else {
+                status.innerText = "Lỗi lưu file";
+                status.className = "badge bg-danger px-3 py-2";
+                alert(data.noi_dung || "Lỗi khi lưu file");
+            }
+        } catch (e) {
+            status.innerText = "Lỗi hệ thống";
+            status.className = "badge bg-danger px-3 py-2";
+            alert("Lỗi kết nối");
+        }
+    };
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+            let cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                let cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+
+{% endblock %}

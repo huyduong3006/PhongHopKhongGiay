@@ -1,0 +1,313 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block content %}
+
+<div id="content" class="app-content" style="padding: 20px">
+
+    <!-- Breadcrumb -->
+    <div class="row page-titles mx-0 shadow-sm">
+        <div class="col-sm-6 p-md-0">
+            <div class="welcome-text">
+                <h4>DANH SÁCH LỊCH HỌP KHÔNG ĐƯỢC PHÊ DUYỆT</h4>
+            </div>
+        </div>
+        <div class="col-sm-6 p-md-0 d-flex justify-content-sm-end mt-2 mt-sm-0">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">Trang chủ</a></li>
+                <li class="breadcrumb-item active">Lịch họp</li>
+                <li class="breadcrumb-item active">Danh sách lịch họp không được phê duyệt</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+
+            <!-- Tabs -->
+            <ul class="nav nav-pills mb-3">
+                <li class="nav-item">
+                    <a href="#list-view" data-toggle="tab"
+                       class="nav-link btn-primary mr-1 active">Danh sách</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="col-lg-12">
+            <div class="row tab-content">
+
+                <!-- LIST VIEW -->
+                <div id="list-view" class="tab-pane fade active show col-lg-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title">DANH SÁCH LỊCH HỌP KHÔNG ĐƯỢC PHÊ DUYỆT</h4>
+                            <a href="{% url 'lich-hop:danh-sach-lich-hop-da-duyet' %}"
+                               class="btn btn-primary">Lịch họp đã phê duyệt</a>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table id="example3" class="display" style="min-width: 845px">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Tiêu đề</th>
+                                            <th>Thời gian</th>
+                                            <th>Chủ trì</th>
+                                            <th>File</th>
+                                            <th>Mức độ</th>
+                                            <th>Gửi tin nhắn</th>
+                                            <th>Lí do không phê duyệt</th>
+                                            <th>Hành động</th>
+                                        </tr>
+                                        </thead>
+                                            <tbody>
+                                            {% if ds and ds|length > 0 %}
+                                            {% for item in ds %}
+                                            <tr>
+                                                <td><strong>{{ item.Id }}</strong></td>
+
+                                                <td>{{ item.TieuDe|truncatechars:25 }}</td>
+
+                                                <td>
+                                                    {{ item.NgayHop|date:"d/m/Y" }}<br>
+                                                    <small class="text-muted">{{ item.GioBatDau|date:"H:i" }} - {{ item.GioKetThuc|date:"H:i" }}</small>
+                                                </td>
+
+                                                <td>
+                                                    {{ item.ChuTriCuocHop }}<br>
+                                                    <small class="text-muted">Phòng họp: {{ item.PhongHop }}</small>
+                                                </td>
+
+                                                <!-- FILE -->
+                                                <td>
+                                                    {% if item.DuongDan %}
+                                                        <a href="/media/{{ item.DuongDan }}"
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        class="btn btn-sm btn-outline-primary rounded-circle d-inline-flex
+                                                                align-items-center justify-content-center"
+                                                        style="width:26px;height:26px"
+                                                        title="Xem file">
+                                                            <i class="la la-eye"></i>
+                                                        </a>
+                                                    {% else %}
+                                                        <span class="text-muted">—</span>
+                                                    {% endif %}
+                                                </td>
+
+                                                <td>
+                                                    <div class="text-white">
+                                                        {% if item.is_important %}
+                                                            <span class="badge bg-danger">Quan trọng</span>
+                                                        {% else %}
+                                                            <span class="badge bg-info">Thường</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div class="text-white">
+                                                        {% if item.TrangThaiGui == 0 %}
+                                                            <span class="badge bg-warning">Không cho phép gửi tin nhắn</span>
+                                                        {% else %}
+                                                            <span class="badge bg-secondary">Cho phép gửi tin nhắn</span>
+                                                        {% endif %}
+
+                                                    </div>
+                                                </td>
+                                                <!-- LÍ DO KHÔNG PHÊ DUYỆT -->
+                                                <td>
+                                                    {{ item.LiDoTuChoi|default:"—" }}
+                                                </td>
+                                                <!-- HÀNH ĐỘNG -->
+                                                <td>
+                                                    <!-- NÚT CHI TIẾT -->
+                                                    <button class="btn btn-success btn-sm btnEdit"
+                                                            data-id="{{ item.Id }}"
+                                                            title="Xem chi tiết">
+                                                        <i class="la la-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                            {% endif %}
+                                        </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHI TIẾT TÀI LIỆU -->
+    <div class="modal fade" id="capNhatModalToggle" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content shadow border-0 rounded-3">
+
+                <!-- HEADER -->
+                <div class="modal-header bg-primary">
+                    <h4 class="modal-title mb-0 text-white">
+                        <i class="la la-calendar-check-o mr-1"></i>
+                        CHI TIẾT LỊCH HỌP ĐÃ DUYỆT
+                    </h4>
+                    <button type="button" class="close text-white" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+
+                <!-- BODY -->
+                <div class="modal-body">
+                    <form>
+                        <div class="row g-3">
+                            <!-- TIÊU ĐỀ -->
+                            <div class="col-md-6">
+                                <label>Tiêu đề</label>
+                                <input type="text" class="form-control" id="edit_TieuDe" readonly>
+                            </div>
+
+                            <!-- NGÀY + GIỜ -->
+                            <div class="col-md-6">
+                                <label>Ngày họp</label>
+                                <input type="text"
+                                    class="form-control"
+                                    id="edit_NgayHop"
+                                    readonly>
+                            </div>
+
+                            <div class="col-md-6 mt-2">
+                                <label>Giờ bắt đầu</label>
+                                <input type="text"
+                                    class="form-control" id="edit_GioBatDau" name="GioBatDau"
+                                    readonly>
+                            </div>
+
+                            <div class="col-md-6 mt-2">
+                                <label>Giờ kết thúc</label>
+                                <input type="text"
+                                    class="form-control" id="edit_GioKetThuc" name="GioKetThuc"
+                                    readonly>
+                            </div>
+
+                            <div class="col-md-6 mt-2">
+                                <label>Mức độ</label>
+                                <input type="text" class="form-control" id="edit_MucDo" readonly>
+                            </div>
+
+                            <!-- FILE -->
+                            <div class="col-md-6 mt-2">
+                                <label>File đính kèm</label>
+                                <div class="input-group">
+                                    <input type="text"
+                                        class="form-control"
+                                        id="edit_DuongDanHienThi"
+                                        readonly>
+                                    <a id="btnXemFile"
+                                    class="btn btn-outline-danger"
+                                    target="_blank"
+                                    title="Xem file PDF">
+                                        <i class="la la-file-pdf-o"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- NỘI DUNG -->
+                            <div class="col-md-12 mt-2">
+                                <label>Nội dung cuộc họp</label>
+                                <textarea class="form-control" rows="3"
+                                        id="edit_NoiDung" readonly></textarea>
+                            </div>
+
+                            <!-- PHÒNG BAN -->
+                            <div class="col-md-6 mt-2">
+                                <label>Phòng ban tham dự (Trưởng phòng)</label>
+                                <input type="text" class="form-control"
+                                    id="edit_PhongBanThamDu" name="PhongBanThamDu" readonly>
+                            </div>
+
+                            <!-- NHÂN SỰ -->
+                            <div class="col-md-6 mt-2">
+                                <label>Nhân sự tham dự</label>
+                                <input class="form-control"
+                                    id="edit_NhanSu" name="NhanSu" readonly>
+                            </div>
+
+                            <!-- CHỦ TRÌ -->
+                            <div class="col-md-4 mt-2">
+                                <label>Chủ trì</label>
+                                <input type="text"
+                                    class="form-control"
+                                    id="edit_ChuTriCuocHop"
+                                    readonly name="ChuTriCuocHop">
+
+                            </div>
+
+                            <!-- PHÒNG HỌP -->
+                            <div class="col-md-4 mt-2">
+                                <label>Phòng họp</label>
+                                <input type="text" class="form-control"
+                                    id="edit_PhongHop" readonly>
+                            </div>
+
+                            <!-- KHÁCH MỜI -->
+                            <div class="col-md-4 mt-2">
+                                <label>Khách mời</label>
+                                <input type="text" class="form-control"
+                                    id="edit_KhachMoiThamDu" readonly>
+                            </div>
+
+                            <!-- TRẠNG THÁI GỬI -->
+                            <div class="col-md-4 mt-2">
+                                <label>Cho phép gửi thông báo ?</label>
+                                <input type="text" class="form-control"
+                                    id="edit_TrangThaiGuiText" readonly>
+                            </div>
+
+                            <!-- NGƯỜI DUYỆT -->
+                            <div class="col-md-4 mt-2">
+                                <label>Người từ chối</label>
+                                <input type="text" class="form-control"
+                                    id="edit_NguoiDuyet" readonly>
+                            </div>
+
+                            <!-- NGÀY DUYỆT -->
+                            <div class="col-md-4 mt-2">
+                                <label>Ngày từ chối</label>
+                                <input type="text" class="form-control"
+                                    id="edit_NgayDuyet" readonly>
+                            </div>
+
+                            <div class="col-md-12 mt-2">
+                                <label>Lí do không phê duyệt</label>
+                                <textarea class="form-control" rows="3"
+                                        id="edit_LiDoTuChoi" readonly></textarea>
+                            </div>
+                    </form>
+                </div>
+
+                <!-- FOOTER -->
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-dismiss="modal">
+                        <i class="la la-close"></i> Đóng
+                    </button>
+
+                    <button class="btn btn-success" data-dismiss="modal" id="btnDuyetLai">
+                        <i class="la la-check"></i> Duyệt lại lịch họp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+<script>
+    var csrf_token = '{{ csrf_token }}';
+</script>
+
+<script src="{% static 'my_js/lich_hop_bi_tu_choi.js' %}"></script>
+{% endblock %}

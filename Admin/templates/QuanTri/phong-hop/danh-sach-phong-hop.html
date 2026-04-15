@@ -1,0 +1,162 @@
+{% extends "QuanTri/layout.html" %}
+{% load static %}
+{% block content %}
+
+<div id="content" class="app-content" style="padding: 20px">
+
+    <!-- Breadcrumb -->
+    <div class="row page-titles mx-0 shadow-sm">
+        <div class="col-sm-6 p-md-0">
+            <div class="welcome-text">
+                <h4>DANH SÁCH PHÒNG HỌP</h4>
+            </div>
+        </div>
+        <div class="col-sm-6 p-md-0 d-flex justify-content-sm-end mt-2 mt-sm-0">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">Trang chủ</a></li>
+                <li class="breadcrumb-item active">Phòng họp</li>
+                <li class="breadcrumb-item active">Danh sách phòng họp</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div id="list-view" class="tab-pane fade active show">
+                <div class="card shadow-sm border-0">
+
+                    <!-- HEADER -->
+                    <div
+                        class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0 fw-semibold">
+                            Danh sách phòng họp
+                        </h4>
+
+                        <a href="{% url 'admin:them-phong-hop' %}"
+                            class="btn btn-primary btn-sm">
+                            <i class="la la-plus me-1"></i> Thêm phòng họp
+                        </a>
+                    </div>
+
+                    <!-- BODY -->
+                    <div class="card-body">
+
+                        <div class="table-responsive">
+                            <table id="example3"
+                                class="table table-hover align-middle table-striped table-bordered mb-0 text-center">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Tên phòng họp</th>
+                                            <th>Trạng thái</th>
+                                            <th>Người tạo</th>
+                                            <th>Ngày tạo</th>
+                                            <th>Hành động</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {% if ds and ds|length > 0 %}
+                                        {% for item in ds %}
+                                        <tr>
+                                            <td><strong>{{ item.Id }}</strong></td>
+                                            <td>{{ item.TenPhongHop }}</td>
+
+                                            <td>
+                                                {% if item.TrangThai == 1 %}
+                                                    <span class="badge bg-success">Hoạt động</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Ngừng</span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td>{{ item.NguoiTao }}</td>
+                                            <td>{{ item.NgayTao|date:"d/m/Y H:i" }}</td>
+
+                                            <td>
+                                                <a href="javascript:void(0);"
+                                                   class="btn btn-sm btn-primary btnEdit"
+                                                   data-id="{{ item.Id }}">
+                                                    <i class="la la-pencil"></i>
+                                                </a>
+
+                                                <a href="javascript:void(0);"
+                                                   class="btn btn-sm btn-danger btnRemove"
+                                                   data-id="{{ item.Id }}">
+                                                    <i class="la la-trash-o"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHỈNH SỬA PHÒNG HỌP -->
+    <div class="modal fade" id="capNhatModalToggle" tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0 rounded-3">
+
+                <div class="modal-header bg-primary">
+                    <h4 class="modal-title mb-0 text-white">CHỈNH SỬA PHÒNG HỌP</h4>
+                    <button type="button" class="close text-white"
+                            data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="formCapNhatPhongHop">
+                        <input type="hidden" id="Id" name="Id">
+
+                        <div class="mb-3">
+                            <label class="fw-semibold">Tên phòng họp</label>
+                            <input type="text" class="form-control"
+                                   id="TenPhongHop" name="TenPhongHop" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Trạng thái</label>
+                            <select id="TrangThai" name="TrangThai"
+                                    class="form-control">
+                                <option value="1">Hoạt động</option>
+                                <option value="0">Ngừng</option>
+                            </select>
+                        </div>
+
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary"
+                            id="btnLuuCapNhat">Lưu</button>
+                    <button type="button" class="btn btn-secondary"
+                            data-dismiss="modal">Đóng</button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+<script>
+    var csrf_token = '{{ csrf_token }}';
+</script>
+
+<script src="{% static 'my_js/phong_hop.js' %}"></script>
+{% endblock %}

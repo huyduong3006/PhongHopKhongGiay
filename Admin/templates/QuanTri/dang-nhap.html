@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-100">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Đăng nhập hệ thống</title>
+
+    <link rel="icon" type="image/png" sizes="16x16" href="images/favicon.png">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    <link href="{% static 'css/dang_nhap.css' %}" rel="stylesheet">
+
+</head>
+
+<body class="h-100">
+    <div class="authincation h-100">
+        <div class="container h-100">
+            <div class="row justify-content-center h-100 align-items-center">
+                <div class="col-md-6 mx-auto">
+
+                    <!-- Header đăng nhập -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="fw-bold mb-0">Đăng nhập hệ thống</h2>
+                            <small class="text-muted">Xí nghiệp Truyền dẫn nước sạch</small>
+                        </div>
+
+                        <i class="fa fa-lock fa-3x text-primary"></i>
+                    </div>
+
+                    <form action="{% url 'admin:dang-nhap' %}" method="post">
+                        {% csrf_token %}
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="text" class="form-control" name="Email" placeholder="Nhập Email">
+                            {% if errors.email %}
+                            <small class="text-danger">{{ errors.email }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Mật khẩu -->
+                        <div class="mb-3 position-relative">
+                            <label class="form-label fw-semibold">Mật khẩu</label>
+
+                            <input type="password" id="passwordInput" class="form-control" name="Password" placeholder="Nhập mật khẩu">
+
+                            <span id="togglePassword"
+                                class="position-absolute"
+                                style="top: 38px; right: 15px; cursor: pointer; color: #777;">
+                                <i class="fa fa-eye" id="eyeIcon"></i>
+                            </span>
+
+                            {% if errors.password %}
+                            <small class="text-danger">{{ errors.password }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Ghi nhớ đăng nhập -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="rememberCheck">
+                                <label class="form-check-label" for="rememberCheck">
+                                    Nhớ mật khẩu
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Nút login -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                Đăng nhập
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <!-- Đăng ký -->
+                    <div class="mt-4 text-center">
+                        <p>Bạn chưa có tài khoản?</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'vendor/global/global.min.js' %}"></script>
+    <script src="{% static 'vendor/bootstrap-select/dist/js/bootstrap-select.min.js' %}"></script>
+    <script src="{% static 'js/custom.min.js' %}"></script>
+    <script src="{% static 'js/dlabnav-init.js' %}"></script>
+
+    <script>
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('passwordInput');
+        const icon = togglePassword.querySelector('i');
+
+        togglePassword.addEventListener('click', function () {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+
+            icon.classList.toggle('fa-eye');
+            icon.classList.toggle('fa-eye-slash');
+        });
+    </script>
+
+</body>
+</html>

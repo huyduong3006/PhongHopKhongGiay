@@ -1,0 +1,114 @@
+{% extends "QuanTri/layout.html" %}
+{% load static %}
+
+{% block content %}
+
+<div id="content" class="app-content p-4">
+
+    <!-- Breadcrumb -->
+    <div class="row page-titles mx-0 shadow-sm mb-3">
+        <div class="col-sm-6 p-md-0">
+            <div class="welcome-text">
+                <h4 class="mb-0">THÊM PHÂN QUYỀN</h4>
+            </div>
+        </div>
+
+        <div class="col-sm-6 p-md-0 d-flex justify-content-sm-end mt-2 mt-sm-0">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="javascript:void(0)">Khác</a>
+                </li>
+                <li class="breadcrumb-item active">
+                    Thêm phân quyền
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- Card Form -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form method="post"
+                  action="{% url 'admin:them-phan-quyen' %}">
+                {% csrf_token %}
+
+                <!-- Tên phân quyền -->
+                <div class="mb-3">
+                    <label for="TenQuyen" class="form-label fw-semibold">
+                        Tên phân quyền
+                    </label>
+                    <input type="text"
+                           class="form-control"
+                           id="TenQuyen"
+                           name="TenQuyen"
+                           value="{{ TenQuyen|default:'' }}"
+                           placeholder="Nhập tên phân quyền..."
+                           required>
+                </div>
+
+                <!-- Buttons -->
+                <div class="text-center mt-4">
+                    <button type="submit" id="btnLuu"
+                            class="btn btn-primary px-5 me-2">
+                        <i class="bi bi-save"></i> Lưu
+                    </button>
+
+                    <a href="{% url 'admin:danh-sach-phan-quyen' %}"
+                       class="btn btn-secondary px-5">
+                        <i class="bi bi-x-circle"></i> Hủy
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal thông báo -->
+<div class="modal fade" id="exampleModalCenter" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Thông báo</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body" id="mTBThem">
+                ...
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-dismiss="modal"
+                        id="btnCloseModalHeader">
+                    Đóng
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block javascript %}
+
+<!-- JS riêng -->
+<script src="{% static 'my_js/them_phan_quyen.js' %}"></script>
+
+<script>
+    document.getElementById('btnCloseModalHeader')
+        .addEventListener('click', function () {
+            window.location.href = '/admin/danh-sach-phan-quyen/';
+        });
+</script>
+
+{% endblock %}

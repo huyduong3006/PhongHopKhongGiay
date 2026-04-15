@@ -1,0 +1,357 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Phòng họp không giấy</title>
+    
+    <!-- Favicon -->
+    <!-- ================= FAVICON ================= -->
+    <link rel="icon" type="image/png" sizes="16x16"
+          href="{% static 'images/logoVAA.png' %}" style="border-radius: 50%;">
+
+    <!-- ================= ICON FONT ================= -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <!-- ================= BOOTSTRAP PLUGIN ================= -->
+    <link rel="stylesheet"
+          href="{% static 'vendor/bootstrap-select/dist/css/bootstrap-select.min.css' %}">
+
+    <!-- ================= DATE & TIME PICKER ================= -->
+    <link rel="stylesheet"
+          href="{% static 'vendor/bootstrap-daterangepicker/daterangepicker.css' %}">
+    <link rel="stylesheet"
+          href="{% static 'vendor/clockpicker/css/bootstrap-clockpicker.min.css' %}">
+    <link rel="stylesheet"
+          href="{% static 'vendor/bootstrap-material-datetimepicker/css/bootstrap-material-datetimepicker.css' %}">
+
+    <!-- ================= PICKADATE ================= -->
+    <link rel="stylesheet"
+          href="{% static 'vendor/pickadate/themes/default.css' %}">
+    <link rel="stylesheet"
+          href="{% static 'vendor/pickadate/themes/default.date.css' %}">
+
+    <!-- ================= COLOR PICKER ================= -->
+    <link rel="stylesheet"
+          href="{% static 'vendor/jquery-asColorPicker/css/asColorPicker.min.css' %}">
+
+    <!-- ================= DATATABLE ================= -->
+    <link rel="stylesheet"
+          href="{% static 'vendor/datatables/css/jquery.dataTables.min.css' %}">
+
+    <!-- ================= FULLCALENDAR ================= -->
+    <link rel="stylesheet"
+          href="{% static 'vendor/fullcalendar/css/fullcalendar.min.css' %}">
+
+    <!-- ================= THEME / CUSTOM ================= -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/skin.css' %}">
+
+    {% block head %}
+    {% endblock %}
+  </head>
+  <body>
+
+    <div id="preloader">
+      <div class="sk-three-bounce">
+        <div class="sk-child sk-bounce1"></div>
+        <div class="sk-child sk-bounce2"></div>
+        <div class="sk-child sk-bounce3"></div>
+      </div>
+    </div>
+    <div id="main-wrapper">
+
+      <div class="nav-header">
+        <a href="index.html" class="brand-logo">
+          <img class="logo-abbr" src="{% static '' %}images/logo-white-2.png"
+            alt>
+          <img class="logo-compact"
+            src="{% static '' %}images/logo-text-white.png" alt>
+          <img class="brand-title"
+            src="{% static '' %}images/logo-text-white.png" alt>
+        </a>
+
+        <div class="nav-control">
+          <div class="hamburger">
+            <span class="line"></span><span class="line"></span><span
+              class="line"></span>
+          </div>
+        </div>
+      </div>
+      <div class="header">
+        <div class="header-content">
+          <nav class="navbar navbar-expand">
+            <div class="collapse navbar-collapse justify-content-between">
+              <div class="header-left">
+              </div>
+
+              <ul class="navbar-nav header-right">
+                <li class="nav-item dropdown notification_dropdown">
+                  <a class="nav-link bell ai-icon" href="#" role="button"
+                    data-toggle="dropdown">
+                    <svg id="icon-user" xmlns="http://www.w3.org/2000/svg"
+                      width="20" height="20" viewbox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round"
+                      class="feather feather-bell">
+                      <path
+                        d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <div class="pulse-css"></div>
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-right">
+                    <ul class="list-unstyled">
+                      <li class="media dropdown-item">
+                        <span class="success"><i class="ti-user"></i></span>
+                        <div class="media-body">
+                          <a href="#">
+                            <p><strong>Trưởng phòng A</strong> đã duyệt lịch họp
+                              <strong>giao ban</strong> Sáng nay.</p>
+                          </a>
+                        </div>
+                        <span class="notify-time">3:20 am</span>
+                      </li>
+                      <li class="media dropdown-item">
+                        <span class="primary"><i
+                            class="ti-shopping-cart"></i></span>
+                        <div class="media-body">
+                          <a href="#">
+                            <p><strong>Hệ thống</strong> đã rút trích 5 Action
+                              Item
+                              từ biên bản họp.</p>
+                          </a>
+                        </div>
+                        <span class="notify-time">3:20 am</span>
+                      </li>
+                    </ul>
+                    <a class="all-notification" href="#">Xem tất cả thông báo
+                      <i class="ti-arrow-right"></i></a>
+                  </div>
+                </li>
+                <li class="nav-item dropdown header-profile">
+                  <a class="nav-link" href="#" role="button"
+                    data-toggle="dropdown">
+                    {% if request.session.HinhAnhNhanSu %}
+                        <img src="/static/{{ request.session.HinhAnhNhanSu }}"
+                            width="40"
+                            class="rounded-circle"
+                            style="object-fit:cover;">
+                    {% else %}
+                        <img src="{% static 'images/profile/education/pic1.jpg' %}"
+                            width="40"
+                            class="rounded-circle">
+                    {% endif %}
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-right">
+                    <a href="{% url 'admin:profile' %}" class="dropdown-item ai-icon">
+                      <svg id="icon-user1" xmlns="http://www.w3.org/2000/svg"
+                        width="18" height="18" viewbox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        class="feather feather-user"><path
+                          d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle
+                          cx="12" cy="7" r="4"></circle></svg>
+                      <span class="ml-2">Hồ sơ cá nhân</span>
+                    </a>
+                    <a href="{% url 'admin:doi-mat-khau' %}" class="dropdown-item ai-icon">
+                      <svg id="icon-inbox" xmlns="http://www.w3.org/2000/svg"
+                        width="18" height="18" viewbox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        class="feather feather-mail"><path
+                          d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline
+                          points="22,6 12,13 2,6"></polyline></svg>
+                      <span class="ml-2">Đổi mật khẩu</span>
+                    </a>
+                    <a href="{% url 'admin:dang-xuat' %}" class="dropdown-item ai-icon">
+                      <svg id="icon-logout" xmlns="http://www.w3.org/2000/svg"
+                        width="18" height="18" viewbox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        class="feather feather-log-out"><path
+                          d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline
+                          points="16 17 21 12 16 7"></polyline><line x1="21"
+                          y1="12" x2="9" y2="12"></line></svg>
+                      <span class="ml-2">Đăng xuất</span>
+                    </a>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+      </div>
+      <div class="dlabnav">
+        <div class="dlabnav-scroll">
+          <ul class="metismenu" id="menu">
+            <li class="nav-label first">MENU CHÍNH</li>
+            <li><a href="{% url 'trang-chu:trang-chu' %}" aria-expanded="false">
+                <i class="la la-home"></i>
+                <span class="nav-text">Trang chủ</span>
+              </a>
+            </li>
+            <li>
+              <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
+                <i class="la la-calendar"></i>
+                <span class="nav-text">Lịch họp</span>
+              </a>
+
+              <ul aria-expanded="false">
+
+                <li>
+                  <a href="{% url 'lich-hop:tao-lich-hop' %}">
+                    Tạo lịch họp
+                  </a>
+                </li>
+
+                <li>
+                  <a href="{% url 'lich-hop:danh-sach-lich-hop-cho-duyet' %}">
+                    Chờ duyệt
+                  </a>
+                </li>
+
+                <li>
+                  <a href="{% url 'lich-hop:danh-sach-lich-hop-da-duyet' %}">
+                    Đã phê duyệt
+                  </a>
+                </li>
+
+                <li>
+                  <a href="{% url 'lich-hop:danh-sach-lich-hop-bi-tu-choi' %}">
+                    Bị từ chối
+                  </a>
+                </li>
+
+                <!-- <li>
+                  <a href="{% url 'lich-hop:danh-sach-lich-hop-ca-nhan' %}">
+                    <span class="nav-text">Upload file báo cáo</span>
+                  </a>
+                </li> -->
+              </ul>
+            </li>
+            <li>
+              <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
+                <i class="la la-calendar"></i>
+                <span class="nav-text">Cuộc họp</span>
+              </a>
+
+              <ul aria-expanded="false">
+                <li>
+                  <a href="{% url 'cuoc-hop:tao-cuoc-hop' %}">
+                    Khởi tạo cuộc họp
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'cuoc-hop:tao-bien-ban-tu-dong' %}">
+                    Tạo biên bản cuộc họp
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'cuoc-hop:diem-danh-cuoc-hop' %}">
+                    Điểm danh cuộc họp
+                  </a>
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-label">XỬ LÝ ÂM THANH</li>
+            <li>
+              <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                <i class="la la-microphone"></i>
+                <span class="nav-text">Xử lý ghi âm</span>
+              </a>
+              <ul aria-expanded="false">
+                <li>
+                  <a href="{% url 'speech-to-text:ghi_am' %}">
+                    Ghi âm
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'speech-to-text:danh_sach_file_ghi_am' %}">
+                    Danh sách file ghi âm
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'speech-to-text:file-sang-van-ban' %}">
+                    Trích xuất file ghi âm
+                  </a>
+                </li>
+                
+              </ul>
+            </li>
+            
+          </li>
+          </ul>
+          
+        </div>
+      </div>
+      <div class="content-body">
+        {% block content %}
+        {% endblock %}
+      </div>
+    </div>
+    <!-- ================= CORE / GLOBAL ================= -->
+    <script src="{% static 'vendor/global/global.min.js' %}"></script>
+
+    <!-- ================= BOOTSTRAP & UI ================= -->
+    <script src="{% static 'vendor/bootstrap-select/dist/js/bootstrap-select.min.js' %}"></script>
+
+    <!-- ================= DATE & TIME ================= -->
+    <script src="{% static 'vendor/jqueryui/js/jquery-ui.min.js' %}"></script>
+    <script src="{% static 'vendor/moment/moment.min.js' %}"></script>
+
+    <script src="{% static 'vendor/bootstrap-daterangepicker/daterangepicker.js' %}"></script>
+    <script src="{% static 'vendor/clockpicker/js/bootstrap-clockpicker.min.js' %}"></script>
+    <script src="{% static 'vendor/bootstrap-material-datetimepicker/js/bootstrap-material-datetimepicker.js' %}"></script>
+
+    <!-- Pickadate -->
+    <script src="{% static 'vendor/pickadate/picker.js' %}"></script>
+    <script src="{% static 'vendor/pickadate/picker.date.js' %}"></script>
+    <script src="{% static 'vendor/pickadate/picker.time.js' %}"></script>
+
+    <!-- ================= COLOR PICKER ================= -->
+    <script src="{% static 'vendor/jquery-asColor/jquery-asColor.min.js' %}"></script>
+    <script src="{% static 'vendor/jquery-asGradient/jquery-asGradient.min.js' %}"></script>
+    <script src="{% static 'vendor/jquery-asColorPicker/js/jquery-asColorPicker.min.js' %}"></script>
+
+    <!-- ================= CHART ================= -->
+    <script src="{% static 'vendor/chart.js/Chart.bundle.min.js' %}"></script>
+    <script src="{% static 'vendor/peity/jquery.peity.min.js' %}"></script>
+    <script src="{% static 'vendor/jquery-sparkline/jquery.sparkline.min.js' %}"></script>
+
+    <!-- ================= DATATABLE ================= -->
+    <script src="{% static 'vendor/datatables/js/jquery.dataTables.min.js' %}"></script>
+
+    <!-- ================= FULLCALENDAR ================= -->
+    <script src="{% static 'vendor/fullcalendar/js/fullcalendar.min.js' %}"></script>
+
+    <!-- ================= SVG ANIMATION ================= -->
+    <script src="{% static 'vendor/svganimation/vivus.min.js' %}"></script>
+    <script src="{% static 'vendor/svganimation/svg.animation.js' %}"></script>
+
+    <!-- ================= PLUGIN INIT ================= -->
+    <script src="{% static 'js/plugins-init/bs-daterange-picker-init.js' %}"></script>
+    <script src="{% static 'js/plugins-init/clock-picker-init.js' %}"></script>
+    <script src="{% static 'js/plugins-init/material-date-picker-init.js' %}"></script>
+    <script src="{% static 'js/plugins-init/pickadate-init.js' %}"></script>
+    <script src="{% static 'js/plugins-init/jquery-asColorPicker.init.js' %}"></script>
+    <script src="{% static 'js/plugins-init/datatables.init.js' %}"></script>
+    <!-- <script src="{% static 'js/plugins-init/fullcalendar-init.js' %}"></script> -->
+
+    <!-- ================= DASHBOARD ================= -->
+    <script src="{% static 'js/dashboard/dashboard-3.js' %}"></script>
+
+    <!-- ================= CORE CUSTOM ================= -->
+    <script src="{% static 'js/custom.min.js' %}"></script>
+    <script src="{% static 'js/dlabnav-init.js' %}"></script>
+    <script src="{% static 'js/styleSwitcher.js' %}"></script>
+    {% block javascript %}
+    {% endblock %}
+  </body>
+</html>

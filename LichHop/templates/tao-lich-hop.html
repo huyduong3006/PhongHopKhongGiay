@@ -1,0 +1,211 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block content %}
+
+<div id="content" class="app-content" style="padding:20px">
+
+    <h3 class="fw-bold mb-4 text-center">ĐĂNG KÝ LỊCH HỌP</h3>
+
+    <form method="post" class="p-4 border rounded bg-white" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="row g-4">
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Tiêu đề</label>
+                <input type="text" name="TieuDe" class="form-control" required placeholder="Nhập tiêu đề">
+            </div>
+
+            <div class="col-md-3">
+                <div class="example">
+                    <p class="mb-1">Ngày họp</p>
+                    <input name="NgayHop" class="datepicker-default form-control" id="datepicker">
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <label>Giờ bắt đầu</label>
+                <div class="input-group clockpicker">
+                    <input type="text" class="form-control" value="09:30" name="GioBatDau"><span class="input-group-text"><i class="fa fa-clock-o"></i></span></span>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <label>Giờ kết thúc</label>
+                <div class="input-group clockpicker">
+                    <input type="text" class="form-control" value="09:30" name="GioKetThuc"><span class="input-group-text"><i class="fa fa-clock-o"></i></span></span>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-2">
+                <label class="form-label fw-semibold">Nội dung</label>
+                <textarea name="NoiDung" class="form-control" rows="4" placeholder="Nhập nội dung cuộc họp"></textarea>
+            </div>
+
+            <div class="col-md-12 mt-2">
+                <label class="form-label fw-semibold">Phòng ban và nhân sự tham dự</label>
+
+                <div class="row g-2">
+
+                    <!-- Chọn phòng ban -->
+                    <div class="col-md-4">
+                        <select id="PhongBanThamDu"
+                                name="PhongBanThamDu"
+                                class="form-control selectpicker"
+                                multiple
+                                data-live-search="true">
+                            {% for pb in ds_phong_ban %}
+                                <option value="{{ pb.MaSoPhongBan }}">
+                                    {{ pb.TenPhongBan }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Chọn nhân sự -->
+                    <div class="col-md-8">
+                        <select id="NhanSu"
+                                name="NhanSu"
+                                class="form-control selectpicker"
+                                multiple
+                                data-live-search="true">
+
+                            {% for ns in ds_nhan_su %}
+                                <option value="{{ ns.Email }}">
+                                    {{ ns.HoTen }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+            
+            <div class="col-md-4 mt-3">
+                <label class="form-label fw-semibold">Chủ trì cuộc họp</label>
+
+                <select name="ChuTriCuocHop"
+                    class="form-control selectpicker"
+                    data-live-search="true"
+                    title="Chọn chủ trì cuộc họp"
+                    required>
+
+                    <!-- Trưởng phòng -->
+                    <optgroup label="Trưởng phòng">
+                        {% for ct in ds_truong_phong %}
+                            <option value="{{ ct.Email }}">
+                                {{ ct.HoTen }} ({{ ct.ChucVu }} - {{ ct.TenPhongBan }})
+                            </option>
+                        {% endfor %}
+                    </optgroup>
+
+                    <!-- Ban lãnh đạo -->
+                    <optgroup label="Ban lãnh đạo">
+                        {% for ct in ds_lanh_dao %}
+                            <option value="{{ ct.Email }}">
+                                {{ ct.HoTen }} ({{ ct.ChucVu }})
+                            </option>
+                        {% endfor %}
+                    </optgroup>
+
+                </select>
+            </div>
+
+            <div class="col-md-4 mt-3">
+                <label class="form-label fw-semibold">Khách mời</label>
+                <input type="text" name="KhachMoiThamDu" class="form-control" placeholder="Nhập tên các khách mời">
+            </div>
+
+            <div class="col-md-4 mt-3">
+                <label class="form-label fw-semibold">Phòng họp</label>
+                <select name="PhongHop" class="form-control" required>
+                    <option value="">-- Chọn phòng họp --</option>
+                    {% for ph in ds_phong_hop %}
+                        {% if ph.TrangThai == 1 %}
+                            <option value="{{ ph.TenPhongHop }}">
+                                {{ ph.TenPhongHop }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 mt-2">
+                <label class="form-label fw-semibold">Mức độ</label>
+                <select name="is_important" class="form-control">
+                    <option value="0">Thường</option>
+                    <option value="1">Quan trọng</option>
+                </select>
+            </div>
+
+            <!-- File đính kèm (PDF) -->
+            <div class="col-md-6 mt-2">
+                <label class="form-label fw-semibold">File đính kèm (PDF)</label>
+                <input type="file" name="DuongDan" class="form-control" accept="application/pdf">
+                <small class="text-muted">Chỉ chấp nhận file PDF</small>
+            </div>
+
+            <!-- TrangThaiGui -->
+            <div class="col-md-6 mt-3">
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" value="1" id="TrangThaiGui" name="TrangThaiGui">
+                    <label class="form-check-label fw-semibold" for="TrangThaiGui">
+                        Cho phép gửi thông báo tin nhắn SMS cho người tham dự
+                    </label>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="button" id="btnSubmit" class="btn btn-primary px-5">Lưu</button>            
+            <a href="/lich-hop/danh-sach-lich-hop-cho-duyet" class="btn btn-secondary px-5">Hủy</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+{% if messages %}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        {% for message in messages %}
+
+            Swal.fire({
+                icon: "{{ message.tags }}",
+                title: "{{ message|escapejs }}",
+                timer: 2000,
+                showConfirmButton: false,
+                didOpen: () => {
+                    document.querySelectorAll('.bootstrap-select').forEach(el => {
+                        el.style.display = 'none';
+                    });
+                },
+                willClose: () => {
+                    document.querySelectorAll('.bootstrap-select').forEach(el => {
+                        el.style.display = '';
+                    });
+
+                    {% if message.tags == "success" %}
+                        window.location.href = "/lich-hop/danh-sach-lich-hop-cho-duyet";
+                    {% endif %}
+                }
+            });
+
+        {% endfor %}
+
+    });
+    </script>
+{% endif %}
+
+<script src="{% static 'my_js/tao_lich_hop.js' %}"></script>
+
+{% endblock %}
+ 

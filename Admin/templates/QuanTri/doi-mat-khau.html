@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-100">
+
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Đổi mật khẩu</title>
+        <link rel="icon" type="image/png" sizes="16x16"
+            href="{% static '' %}images/logoVAA.png"
+            style="border-radius: 50%;">
+        <link href="{% static 'css/style.css' %}" rel="stylesheet">
+        <link href="{% static 'css/dang_nhap.css' %}" rel="stylesheet">
+    </head>
+
+    <body class="h-100">
+        <div class="authincation h-100">
+            <div class="container h-100">
+                <div
+                    class="row justify-content-center h-100 align-items-center">
+                    <div class="col-md-6">
+                        <h4 class="text-center mb-4"
+                            style="font-weight: bold;">ĐỔI MẬT
+                            KHẨU</h4>
+                        {% if message_error %}
+                        <div class="alert alert-danger">{{ message_error }}</div>
+                        {% endif %}
+
+                        <!-- Thông báo thành công -->
+                        {% if messages %}
+                        {% for msg in messages %}
+                        <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+                        {% endfor %}
+                        {% endif %}
+                        <form action="{% url 'admin:doi-mat-khau' %}"
+                            method="post">
+                            {% csrf_token %}
+                            <div class="form-group position-relative">
+                                <label><strong>Mật khẩu cũ</strong></label>
+                                <input type="password" id="MatKhauCu"
+                                    name="MatKhauCu" class="form-control"
+                                    placeholder="Nhập mật khẩu gần đây nhất">
+                                <button type="button" class="togglePassword"
+                                    data-target="MatKhauCu"
+                                    style="position: absolute; top: 50%; right: 15px; transform: translateY(-50%);
+                                                    border: none; background: transparent; cursor: pointer; color: #888;margin-top: 15px;">
+                                    <i class="fa fa-eye"></i>
+                                </button>
+                                {% if errors.MatKhauCu %}
+                                <small style="color: #e72845;">{{
+                                    errors.MatKhauCu }}</small>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group position-relative">
+                                <label><strong>Mật khẩu mới</strong></label>
+                                <input type="password" id="MatKhauMoi"
+                                    name="MatKhauMoi"
+                                    class="form-control fs-13px h-45px border-0 pr-5"
+                                    placeholder="Nhập mật khẩu mới">
+                                <button type="button" class="togglePassword"
+                                    data-target="MatKhauMoi"
+                                    style="position: absolute; top: 50%; right: 15px; transform: translateY(-50%);
+                                                        border: none; background: transparent; cursor: pointer; color: #888;margin-top: 15px;">
+                                    <i class="fa fa-eye"></i>
+                                </button>
+                                {% if errors.MatKhauMoi %}
+                                <small style="color: #e72845;">{{
+                                    errors.MatKhauMoi }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="form-group position-relative">
+                                <label><strong>Xác nhận mật khẩu
+                                        mới</strong></label>
+                                <input type="password"
+                                    id="XacNhanMatKhauMoi"
+                                    name="XacNhanMatKhauMoi"
+                                    class="form-control fs-13px h-45px border-0 pr-5"
+                                    placeholder="Nhập mật khẩu mới">
+                                <button type="button" class="togglePassword"
+                                    data-target="XacNhanMatKhauMoi"
+                                    style="position: absolute; top: 50%; right: 15px; transform: translateY(-50%);
+                                                        border: none; background: transparent; cursor: pointer; color: #888;margin-top: 15px;">
+                                    <i class="fa fa-eye"></i>
+                                </button>
+                                {% if errors.XacNhanMatKhauMoi %}
+                                <small style="color: #e72845;">{{
+                                    errors.XacNhanMatKhauMoi }}</small>
+                                {% endif %}
+                            </div>
+
+                            <div class="text-center mt-4">
+                                <button type="submit"
+                                    class="btn btn-primary btn-block">Đổi
+                                    mật khẩu</button>
+                            </div>
+                        </form>
+
+                        <div class="modal fade" id="exampleModalCenter">
+                            <div class="modal-dialog modal-dialog-centered"
+                                role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Thông
+                                            báo</h5>
+                                        <button type="button" class="close"
+                                            data-dismiss="modal">
+                                            <span>&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body" id="mTBThem">
+                                        ...
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button"
+                                            class="btn btn-secondary"
+                                            data-dismiss="modal"
+                                            id="btnCloseModalHeader">Đóng</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% block javascript %}
+
+        <script src="{% static 'vendor/global/global.min.js' %}"></script>
+        <script
+            src="{% static 'vendor/bootstrap-select/dist/js/bootstrap-select.min.js' %}"></script>
+        <script src="{% static 'js/custom.min.js' %}"></script>
+        <script src="{% static 'js/dlabnav-init.js' %}"></script>
+
+        <script>
+        // JS toggle password cho tất cả input
+            document.querySelectorAll('.togglePassword').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const targetId = this.dataset.target;
+                    const input = document.getElementById(targetId);
+                    const icon = this.querySelector('i');
+
+                    if (input.type === "password") {
+                        input.type = "text";
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        input.type = "password";
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                });
+            });
+        </script>
+        {% if redirect_login %}
+        <script>
+            setTimeout(function () {
+                window.location.href = "{% url 'admin:dang-nhap' %}";
+            }, 2000); // 2 giây
+        </script>
+        {% endif %}
+        
+        {% endblock %}
+    </body>
+
+</html>

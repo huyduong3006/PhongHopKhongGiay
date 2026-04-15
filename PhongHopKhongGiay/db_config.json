@@ -1,0 +1,9 @@
+{
+    "DB_PHONG_HOP_KHONG_GIAY": {
+        "server": "DESKTOP-R9FJGKJ\\SQLEXPRESS",
+        "db": "PhongHopKhongGiay",
+        "username": "sa",
+        "password": "gAAAAABpK7bHGiTFC00fmRuF84141uVlSGD3ZjU_2edn7GGv9L4E0nnrrKEyqBPQyxVlkySF_dtminIm1MmyzJyRUcxTpmvbMg==",
+        "schema_sa": "dbo"
+    }
+}   

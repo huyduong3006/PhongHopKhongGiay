@@ -1,0 +1,88 @@
+{% extends "QuanTri/layout.html" %}
+{% load static %}
+{% block content %}
+
+<div id="content" class="app-content" style="padding: 20px">
+    <div class="row page-titles mx-0 shadow-sm">
+        <div class="col-sm-6 p-md-0">
+            <div class="welcome-text">
+                <h4>DANH SÁCH NGƯỜI DÙNG</h4>
+            </div>
+        </div>
+        <div class="col-sm-6 p-md-0 d-flex justify-content-sm-end mt-2 mt-sm-0">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">Trang
+                        chủ</a></li>
+                <li class="breadcrumb-item active"><a
+                        href="javascript:void(0);">Phòng ban</a></li>
+                <li class="breadcrumb-item active"><a
+                        href="javascript:void(0);">Danh sách phòng ban</a></li>
+            </ol>
+        </div>
+    </div>
+    
+    <div class="row card shadow-sm" style="margin-left: 3px; margin-right: 3px;">
+        <div class="col-md-12">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Mã số phòng ban</th>
+                        <th>Tên phòng ban</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if ds and ds|length > 0 %}
+                        {% for item in ds %}
+                            <tr data-id="{{ item.Id }}">
+                                <td>{{ item.Id }}</td>
+                                <td class="colMaSo">{{ item.MaSoPhongBan }}</td>
+                                <td class="colTen">{{ item.TenPhongBan }}</td>
+                                <td class="colTrangThai">
+                                    <input type="checkbox" disabled {% if item.TrangThai == 1 %}checked{% endif %} />
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning btnEdit" data-id="{{ item.Id }}">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-success btnSave d-none" data-id="{{ item.Id }}">
+                                        <i class="fa fa-save"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary btnCancel d-none" data-id="{{ item.Id }}">
+                                        <i class="fa fa-times"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger btnRemove" data-id="{{ item.Id }}">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">Không có dữ liệu</td>
+                        </tr>
+                    {% endif %}
+
+                    <tr>
+                        <td colspan="5" class="text-center p-0">
+                            <a href="{% url 'admin:them-phong-ban' %}" 
+                               class="btn btn-primary w-100 border-0 rounded">
+                                <i class="fa fa-plus"></i> Thêm mới phòng ban
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block javascript %}
+<script>
+    var csrf_token = '{{ csrf_token }}';
+</script>
+<script src="{% static '' %}my_js/phong_ban.js"></script>
+{% endblock %}

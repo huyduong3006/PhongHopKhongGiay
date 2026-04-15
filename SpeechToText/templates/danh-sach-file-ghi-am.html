@@ -1,0 +1,151 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block content %}
+
+<div id="content" class="app-content" style="padding: 20px">
+
+    <!-- Breadcrumb -->
+    <div class="row page-titles mx-0 shadow-sm">
+        <div class="col-sm-6 p-md-0">
+            <div class="welcome-text">
+                <h4>DANH SÁCH FILE GHI ÂM</h4>
+            </div>
+        </div>
+        <div class="col-sm-6 p-md-0 d-flex justify-content-sm-end mt-2 mt-sm-0">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">Trang chủ</a></li>
+                <li class="breadcrumb-item active"><a href="javascript:void(0);">Xử lý âm thanh</a></li>
+                <li class="breadcrumb-item active"><a href="javascript:void(0);">Danh sách file ghi âm</a></li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="row tab-content">
+
+                <!-- LIST VIEW -->
+                <div id="list-view" class="tab-pane fade active show col-lg-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title">DANH SÁCH FILE GHI ÂM</h4>
+                            <a href="{% url 'speech-to-text:file-sang-van-ban' %}"
+                               class="btn btn-primary">+ Trích xuất giọng nói sang văn bản</a>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table id="example3" class="display" style="min-width: 845px">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>File</th>
+                                            <th>Đường dẫn</th>
+                                            <th>Người tạo</th>
+                                            <th>Ngày tạo</th>
+                                            <th>Người cập nhật</th>
+                                            <th>Ngày cập nhật</th>
+                                            <th>Hành động</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {% if ds and ds|length > 0 %}
+                                        {% for item in ds %}
+                                        <tr>
+                                            <td><strong>{{ item.Id }}</strong></td>
+                                            <td>
+                                                <audio controls style="height:35px">
+                                                    <source src="/media/{{ item.DuongDan }}">
+                                                </audio>
+                                            </td>    
+                                            <td>{{ item.DuongDan }}</td>                           
+                                            <td>{{ item.NguoiTao }}</td>
+                                            <td>{{ item.NgayTao }}</td>
+                                            <td>{{ item.NguoiCapNhat }}</td>
+                                            <td>{{ item.NgayCapNhat }}</td>
+                                            <td>
+                                                <a href="javascript:void(0);" 
+                                                   class="btn btn-sm btn-primary btnEdit"
+                                                   data-id="{{ item.Id }}" data-name="{{ item.DuongDan }}">
+                                                    <i class="la la-pencil"></i>
+                                                </a>
+
+                                                <a href="javascript:void(0);" 
+                                                   class="btn btn-sm btn-danger btnRemove"
+                                                   data-id="{{ item.Id }}">
+                                                    <i class="la la-trash-o"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="capNhatModalToggle" tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0 rounded-3">
+
+                <div class="modal-header bg-primary">
+                    <h4 class="modal-title mb-0 text-white">CHỈNH SỬA FILE GHI ÂM</h4>
+                    <button type="button" class="close text-white"
+                            data-dismiss="modal">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="formCapNhatFile">
+                        <input type="hidden" id="Id" name="Id">
+                        <div class="mb-3">
+                            <label class="fw-bold">Tên file ghi âm</label>
+                            <input type="text"
+                                class="form-control"
+                                id="TenFile"
+                                name="TenFile"
+                                placeholder="Nhập tên file..."
+                                required>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary"
+                            id="btnLuuCapNhat">Lưu</button>
+                    <button type="button" class="btn btn-secondary"
+                            data-dismiss="modal">Đóng</button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+<script>
+    var csrf_token = '{{ csrf_token }}';
+</script>
+
+<script src="{% static 'my_js/file_ghi_am.js' %}"></script>
+
+<script>
+    function playAudio(path){
+        var audio = new Audio(path);
+        audio.play();
+    }
+</script>
+{% endblock %}
