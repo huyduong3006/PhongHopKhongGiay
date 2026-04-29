@@ -5,7 +5,7 @@
             if (!confirm("Bạn có chắc chắn muốn xóa quyền này?")) return;
 
             $.ajax({
-                url: `/admin/xoa-phan-quyen/${id}/`,
+                url: `/admin/xoa-permission/${id}/`,
                 type: "POST",
                 data: { id: id, csrfmiddlewaretoken: csrf_token },
                 success: function (res) {
@@ -24,11 +24,11 @@
         $(document).on("click", ".btnEdit", function () {
 
             var id = $(this).data("id");
-            $("#formCapNhatPhanQuyen").attr("data-id", id);
+            $("#formCapNhatPermission").attr("data-id", id);
 
             $.ajax({
                 type: "GET",
-                url: `/admin/thong-tin-phan-quyen/${id}/`,
+                url: `/admin/thong-tin-permission/${id}/`,
                 success: function (res) {
                     if (res.success) {
                         var data = res.dulieu;
@@ -37,7 +37,7 @@
 
                         // Mapping dữ liệu vào form
                         $("#Id").val(data.id);
-                        $("#TenQuyen").val(data.tenQuyen);
+                        $("#Name").val(data.name);
 
                         $("#TrangThai").val(1);
 
@@ -58,16 +58,16 @@
         // ============================
         $(document).on("click", "#btnLuuCapNhat", function () {
 
-            var form = $("#formCapNhatPhanQuyen")[0];
+            var form = $("#formCapNhatPermission")[0];
             var formData = new FormData(form);
 
-            formData.append("Id", $("#formCapNhatPhanQuyen").attr("data-id"));
-            formData.append("TenQuyen", $("#TenQuyen").val());
+            formData.append("Id", $("#formCapNhatPermission").attr("data-id"));
+            formData.append("Name", $("#Name").val());
             
             formData.append("TrangThai", "1");
             
             $.ajax({
-                url: `/admin/cap-nhat-phan-quyen/`,
+                url: `/admin/cap-nhat-permission/`,
                 type: "POST",
                 data: formData,
                 processData: false,

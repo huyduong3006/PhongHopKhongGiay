@@ -24,6 +24,7 @@ def role_required(roles):
             if not user_role:
                 return redirect("dang-nhap")
 
+            
             # normalize
             user_role = str(user_role).lower()
 
@@ -35,26 +36,27 @@ def role_required(roles):
         return wrapper
     return decorator
 
-def require_permission(ten_quyen):
+def require_permission(permissions):
     def decorator(view_func):
+        @wraps(view_func)
         def wrapper(request, *args, **kwargs):
 
-            # Chưa đăng nhập
             if not request.session.get("user_id"):
                 return redirect("admin:dang-nhap")
 
-            # Lấy quyền từ session
-            user_permission = request.session.get("TenQuyen", "")
+            user_permission = request.session.get("Permission", "")
 
-            print("SESSION TenQuyen:", user_permission)
-            print("REQUIRED:", ten_quyen)
-
-            # Chuẩn hóa
+            # chuẩn hóa
             user_permission = str(user_permission).strip().lower()
-            ten_quyen_check = str(ten_quyen).strip().lower()
 
-            # Không có quyền
-            if user_permission != ten_quyen_check:
+            # đảm bảo permissions là list
+            if isinstance(permissions, str):
+                permissions_list = [permissions.lower()]
+            else:
+                permissions_list = [p.strip().lower() for p in permissions]
+
+            # check quyền (OR)
+            if user_permission not in permissions_list:
                 return redirect("admin:khong-co-quyen")
 
             return view_func(request, *args, **kwargs)

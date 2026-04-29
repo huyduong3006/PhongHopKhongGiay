@@ -8,13 +8,13 @@
     <div class="row page-titles mx-0 shadow-sm">
         <div class="col-sm-6 p-md-0">
             <div class="welcome-text">
-                <h4>DANH SÁCH PHÂN QUYỀN</h4>
+                <h4>DANH SÁCH ROLE</h4>
             </div>
         </div>
         <div class="col-sm-6 p-md-0 d-flex justify-content-sm-end mt-2 mt-sm-0">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="index.html">Khác</a></li>
-                <li class="breadcrumb-item active"><a href="javascript:void(0);">Danh sách phân quyền</a></li>
+                <li class="breadcrumb-item active"><a href="javascript:void(0);">Danh sách role</a></li>
             </ol>
         </div>
     </div>
@@ -28,12 +28,12 @@
                     <div
                         class="card-header d-flex justify-content-between align-items-center">
                         <h4 class="card-title mb-0 fw-semibold">
-                            Danh sách phân quyền
+                            Danh sách role
                         </h4>
 
-                        <a href="{% url 'admin:them-phan-quyen' %}"
+                        <a href="{% url 'admin:them-role' %}"
                             class="btn btn-primary btn-sm">
-                            <i class="la la-plus me-1"></i> Thêm phân quyền
+                            <i class="la la-plus me-1"></i> Thêm role
                         </a>
                     </div>
 
@@ -46,7 +46,7 @@
                                     <thead>
                                         <tr>
                                             <th>ID</th>
-                                            <th>Tên phân quyền</th>
+                                            <th>Tên role</th>
                                             <th>Hành động</th>
                                         </tr>
                                     </thead>
@@ -56,7 +56,7 @@
                                         {% for item in ds %}
                                         <tr>
                                             <td>{{ item.Id }}</td>
-                                            <td>{{ item.TenQuyen }}</td>
+                                            <td>{{ item.Name }}</td>
 
                                             <td>
                                                 <a href="javascript:void(0);" 
@@ -93,7 +93,7 @@
             <div class="modal-content shadow-lg border-0 rounded-3">
 
                 <div class="modal-header bg-primary">
-                    <h4 class="modal-title mb-0 text-white">CHỈNH SỬA PHÂN QUYỀN</h4>
+                    <h4 class="modal-title mb-0 text-white">CHỈNH SỬA role</h4>
                     <button type="button" class="close text-white"
                             data-dismiss="modal">
                         <span aria-hidden="true">&times;</span>
@@ -108,7 +108,7 @@
                             <div class="col-md-12 mb-3">
                                 <label class="fw-semibold">Tên quyền</label>
                                 <input type="text" class="form-control"
-                                       id="TenQuyen" name="TenQuyen" required>
+                                       id="Name" name="Name" required>
                             </div>
                         </div>
                     </form>
@@ -135,6 +135,6 @@
     var csrf_token = '{{ csrf_token }}';
 </script>
 
-<script src="{% static 'my_js/danh_sach_phan_quyen.js' %}"></script>
+<script src="{% static 'my_js/danh_sach_role.js' %}"></script>
 
 {% endblock %}

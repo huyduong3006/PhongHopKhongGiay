@@ -9,7 +9,9 @@ class MeetingNLP:
     # ══════════════════════════════════════════════════════════════════════════════
     #  STOPWORDS
     # ══════════════════════════════════════════════════════════════════════════════
-
+    # Danh sách từ dừng (stopwords)
+    # → loại bỏ khỏi token để tránh nhiễu khi tính BM25 / TextRank
+    # → chủ yếu là từ chức năng (function words), đại từ, từ đệm
     STOPWORDS = set([
         "và","của","là","có","được","trong","để","cho","với","các","những","một",
         "này","đó","từ","khi","về","hay","hoặc","như","thì","mà","nên","vì","nếu",
@@ -26,9 +28,8 @@ class MeetingNLP:
     # ══════════════════════════════════════════════════════════════════════════════
     #  PHÂN LOẠI CÂU — phân tầng, kiểm tra theo thứ tự ưu tiên
     # ══════════════════════════════════════════════════════════════════════════════
-    #
-    #  QUAN TRỌNG: mỗi câu được kiểm tra TẤT CẢ các tầng, lấy tầng cao nhất khớp
-    #  (khác v3: v3 dừng ở tầng đầu tiên → bỏ sót khi câu có cả problem + action)
+    # Mỗi câu được gán nhãn dựa trên keyword
+    # Có trọng số (bonus) để cộng vào score tổng
 
     TIERS = [
         ("decision", 0.40, [
@@ -84,12 +85,15 @@ class MeetingNLP:
     )
 
     # ══════════════════════════════════════════════════════════════════════════════
-    #  NER
+    #  NHẬN DIỆN TỔNG THỂ
     # ══════════════════════════════════════════════════════════════════════════════
 
     _U = r'[A-ZÀÁẢÃẠĂẮẶẰẲẴÂẤẬẦẨẪĐÊẾỆỀỂỄÔỐỘỒỔỖƠỚỢỜỞỠƯỨỰỪỬỮ]'
     _L = r'[a-zàáảãạăắặằẳẵâấậầẩẫđêếệềểễôốộồổỗơớợờởỡưứựừửữ]+'
 
+    # TÊN NGƯỜI
+    # Nhận diện tên người có chức danh đứng trước
+    # Ví dụ: "ông Nguyễn Văn A", "giám đốc Trần B"
     PATTERN_PERSON = re.compile(
         rf'\b(ông|bà|anh|chị|giám đốc|phó giám đốc|trưởng phòng|phó phòng)\s+'
         rf'([A-ZÀÁẢÃẠĂẮẶẰẲẴÂẤẬẦẨẪĐÊẾỆỀỂỄÔỐỘỒỔỖƠỚỢỜỞỠƯỨỰỪỬỮ]'
@@ -99,6 +103,7 @@ class MeetingNLP:
         re.UNICODE
     )
 
+    # SỐ LIỆU
     PATTERN_NUMBER = re.compile(
         r'\b\d+(?:[.,]\d+)?\s*'
         r'(%|triệu|tỷ|nghìn|ngàn|km|m³|kwh|kw|mét|ha|tấn|lít|đồng|usd|vnd'
@@ -106,6 +111,7 @@ class MeetingNLP:
         re.IGNORECASE | re.UNICODE
     )
 
+    # THỜI GIAN
     PATTERN_TIME = re.compile(
         r'(tháng\s*\d+(?:/\d+)?|quý\s*[IVXivx\d]+(?:/\d+)?'
         r'|năm\s*\d{4}|ngày\s*\d{1,2}/\d{1,2}(?:/\d{4})?)',
@@ -118,17 +124,18 @@ class MeetingNLP:
         re.IGNORECASE | re.UNICODE
     )
 
+    # CÂU HÀNH CHÍNH (phạt điểm nếu có dấu hiệu này, vì thường chung chung, không cụ thể, không hành động được)
     ADMIN_RE = re.compile(
         r'(được tổ chức|chủ trì|diễn ra).{0,50}(phòng họp|hội trường|từ \d{1,2}:\d{2})',
         re.IGNORECASE | re.UNICODE
     )
 
     LABEL_VI = {
-        "decision": "✅ Quyết định",
-        "action":   "📌 Hành động",
-        "problem":  "⚠️  Vấn đề",
-        "priority": "⭐ Ưu tiên",
-        "info":     "ℹ️  Thông tin",
+        "decision": "Quyết định",
+        "action":   "Hành động",
+        "problem":  "Vấn đề",
+        "priority": "Ưu tiên",
+        "info":     "Thông tin",
     }
 
     # ══════════════════════════════════════════════════════════════════════════════
@@ -159,6 +166,14 @@ class MeetingNLP:
     # ══════════════════════════════════════════════════════════════════════════════
 
     def specificity_score(self, sentence: str, meta: dict) -> float:
+        """
+        Tăng điểm nếu câu có:
+        - người
+        - số liệu
+        - deadline
+        - thuật ngữ kỹ thuật
+        """
+
         score = 0.0
         if meta["persons"]:          score += 0.15
         if meta["numbers"]:          score += 0.10
@@ -172,6 +187,15 @@ class MeetingNLP:
     # ══════════════════════════════════════════════════════════════════════════════
 
     def extract_entities(self, sentence: str) -> dict:
+        """
+        Trích xuất:
+        - người
+        - số
+        - thời gian
+        - deadline
+        - admin flag
+        """
+
         persons   = [f"{m.group(1)} {m.group(2)}" for m in self.PATTERN_PERSON.finditer(sentence)]
         numbers   = self.PATTERN_NUMBER.findall(sentence)
         times     = self.PATTERN_TIME.findall(sentence)
@@ -204,10 +228,14 @@ class MeetingNLP:
         return [t for t in tokens if t not in self.STOPWORDS and len(t) > 1]
 
     # ══════════════════════════════════════════════════════════════════════════════
-    #  BM25
+    #  BM25 - câu nào có nhiều từ quan trọng (ít phổ biến) sẽ được điểm cao hơn
     # ══════════════════════════════════════════════════════════════════════════════
 
     def compute_bm25(self, sentences_tokens: list, k1=1.5, b=0.75) -> list:
+        """
+        Tính độ quan trọng câu dựa trên độ hiếm của từ
+        """
+
         N = len(sentences_tokens)
         avgdl = sum(len(t) for t in sentences_tokens) / max(N, 1)
         df = Counter()
@@ -226,9 +254,7 @@ class MeetingNLP:
             scores.append(score / max(dl, 1))
         return scores
 
-    # ══════════════════════════════════════════════════════════════════════════════
-    #  TEXTRANK
-    # ══════════════════════════════════════════════════════════════════════════════
+    
 
     def cosine_sim(self, a: list, b: list) -> float:
         if not a or not b:
@@ -237,6 +263,10 @@ class MeetingNLP:
         dot = sum(ca[w] * cb.get(w, 0) for w in ca)
         d = math.sqrt(sum(v**2 for v in ca.values())) * math.sqrt(sum(v**2 for v in cb.values()))
         return dot / d if d else 0.0
+
+    # ══════════════════════════════════════════════════════════════════════════════
+    #  TEXTRANK - câu nào liên kết với nhiều đến các câu khác sẽ được điểm cao hơn
+    # ══════════════════════════════════════════════════════════════════════════════
 
     def textrank(self, sentences_tokens: list, damping=0.85, iters=30) -> list:
         n = len(sentences_tokens)
@@ -267,6 +297,7 @@ class MeetingNLP:
         mn, mx = min(arr), max(arr)
         return [(v - mn) / (mx - mn + 1e-9) for v in arr]
 
+    # MMR: chọn câu có điểm cao nhưng cũng khác biệt với các câu đã chọn, không bị trùng ý
     def mmr_select(self, scores: list, tokens_list: list, top_n: int, lambda_=0.65) -> list:
         candidates = list(range(len(scores)))
         selected = []
@@ -275,6 +306,10 @@ class MeetingNLP:
             for i in candidates:
                 red = max((self.cosine_sim(tokens_list[i], tokens_list[s]) for s in selected), default=0.0)
                 mmr = lambda_ * scores[i] - (1 - lambda_) * red
+                # MMR = relevance - redundancy
+                # - scores[i]: độ quan trọng câu
+                # - red: độ giống với câu đã chọn
+                # => cân bằng giữa "quan trọng" và "không trùng lặp"
                 if mmr > best_score:
                     best_score, best = mmr, i
             selected.append(best)
@@ -282,10 +317,16 @@ class MeetingNLP:
         return selected
 
     # ══════════════════════════════════════════════════════════════════════════════
-    #  TỪ KHÓA
+    #  LẤY TỪ KHOÁ QUAN TRỌNG NHẤT
     # ══════════════════════════════════════════════════════════════════════════════
 
     def extract_keywords(self, text: str, sentences: list, top_n=10) -> list:
+        """
+        Lấy từ khóa quan trọng:
+        - unigram
+        - bigram
+        - TF-IDF style
+        """
         tokens = self.tokenize(text)
         unigrams = Counter(tokens)
         bigrams = Counter(f"{tokens[i]} {tokens[i+1]}" for i in range(len(tokens) - 1))
@@ -310,6 +351,19 @@ class MeetingNLP:
     # ══════════════════════════════════════════════════════════════════════════════
 
     def summarize(self, text: str, top_n: int = 5) -> dict:
+        """
+        Pipeline:
+        1. Clean text
+        2. Split sentence
+        3. Tokenize
+        4. Compute BM25 + TextRank
+        5. Compute metadata (NER + specificity)
+        6. Combine score
+        7. MMR select
+        8. Output summary
+        """
+
+
         text = self.clean_text(text)
         sentences = self.split_sentences(text)
         if not sentences:
@@ -336,6 +390,10 @@ class MeetingNLP:
                           "is_vague": vague, "specificity": spec})
 
         # Điểm tổng hợp
+        # Trọng số:
+        # - BM25 (0.33): quan trọng nhất → phản ánh nội dung đặc trưng
+        # - TextRank (0.27): quan hệ ngữ cảnh giữa các câu
+        # - Position (0.10): câu đầu/cuối thường quan trọng nhưng không tuyệt đối
         final_scores = []
         for i in range(n):
             m = metas[i]

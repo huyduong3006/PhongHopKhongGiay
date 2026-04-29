@@ -43,6 +43,7 @@ class M_cuoc_hop():
                     DuongDanCuocHop,
                     TrangThai,
                     is_notification,
+                    TrangThaiDiemDanh,   -- thêm dòng này
                     NgayTao,
                     NguoiTao
                 )
@@ -54,6 +55,7 @@ class M_cuoc_hop():
                     ?,
                     1,
                     ?,
+                    0,                  -- set mặc định = 0
                     GETDATE(),
                     ?
                 FROM CT_tblLichHop
@@ -104,6 +106,7 @@ class M_cuoc_hop():
 
         db.deconnect()
         return data
+    
     def dsCuocHop(self):
         db = self._get_db()
         db.connect()

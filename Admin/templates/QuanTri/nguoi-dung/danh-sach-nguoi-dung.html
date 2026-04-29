@@ -53,9 +53,10 @@
                                 <thead class="table-light text-center">
                                     <tr>
                                         <th style="width:70px;">Ảnh</th>
-                                        <th style="width:80px;">ID</th>
-                                        <th style="width:80px;">Họ tên</th>
+                                        <th style="width:150px;">Họ tên</th>
                                         <th style="width:150px;">Email</th>
+                                        <th style="width:80px;">Vai trò</th>
+                                        <th style="width:150px;">Permission</th>
                                         <th style="width:130px;">Trạng thái khoá</th>
                                         <th style="width:120px;">Hành động</th>
                                     </tr>
@@ -84,14 +85,6 @@
                                             {% endif %}
                                         </td>
 
-                                        <!-- ID -->
-                                        <td class="text-center">
-                                            <span
-                                                class="badge bg-primary-subtle text-primary fw-semibold">
-                                                #{{ item.Id }}
-                                            </span>
-                                        </td>
-
                                         <!-- Name -->
                                         <td class="fw-semibold text-dark">
                                             {{ item.HoTen }}
@@ -100,6 +93,16 @@
                                         <!-- Email -->
                                         <td class="fw-semibold text-dark">
                                             {{ item.Email }}
+                                        </td>
+
+                                        <!-- Role -->
+                                        <td class="fw-semibold text-dark">
+                                            {{ item.VaiTro }}
+                                        </td>
+
+                                        <!-- Permission -->
+                                        <td class="fw-semibold text-dark">
+                                            {{ item.Permission }}
                                         </td>
 
                                         <!-- Status -->
@@ -132,7 +135,7 @@
                                                 {% if item.TrangThaiKhoa == 0 %}
 
                                                 <button
-                                                    class="btn btn-outline-warning btnLock "
+                                                    class="btn btn-outline-warning btnLock mr-1"
                                                     data-id="{{ item.Id }}"
                                                     title="Khoá tài khoản">
                                                         <i class="la la-lock"></i>
@@ -140,12 +143,20 @@
 
                                                 {% else %}
                                                 <button
-                                                    class="btn btn-outline-success btnUnLock "
+                                                    class="btn btn-outline-success btnUnLock mr-1"
                                                     data-id="{{ item.Id }}"
                                                     title="Mở khóa tài khoản">
                                                         <i class="la la-unlock"></i>
                                                 </button>
                                                 {% endif %}
+
+                                                <button
+                                                    class="btn btn-outline-info btnPermission"
+                                                    data-id="{{ item.Id }}"
+                                                    title="Quản lý quyền">
+                                                        <i class="la la-shield"></i>
+                                                </button>
+
                                             </div>
                                         </td>
 
@@ -188,7 +199,7 @@
 
                 <div class="modal-body">
                     <form id="formCapNhatNguoiDung">
-                        <input type="hidden" id="Id" name="Id">
+                        <input type="hidden" id="userId" name="Id">
 
                         <div class="row">
                             <div class="col-md-4 mb-3">
@@ -203,11 +214,11 @@
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label class="fw-semibold">Phân quyền</label>
-                                <select class="form-control" id="TenQuyen" name="TenQuyen">
+                                <select class="form-control" id="VaiTro" name="VaiTro">
                                     <option value="">-- Chọn phân quyền --</option>
-                                    {% for pq in ds_phan_quyen %}
-                                        <option value="{{ pq.TenQuyen }}">
-                                            {{ pq.TenQuyen }}
+                                    {% for pq in ds_role %}
+                                        <option value="{{ pq.Name }}">
+                                            {{ pq.Name }}
                                         </option>
                                     {% endfor %}
                                 </select>
@@ -241,9 +252,68 @@
 
             </div>
         </div>
-
     </div>
 
+    <!-- MODAL GÁN QUYỀN -->
+    <div class="modal fade" id="modalPermission" tabindex="-1"
+        aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0 rounded-3">
+
+                <div class="modal-header bg-primary">
+                    <h4 class="modal-title mb-0 text-white">PHÂN QUYỀN TRUY CẬP TRANG</h4>
+                    <button type="button" class="close text-white"
+                        data-dismiss="modal">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="formPermission">
+                        <input type="hidden" id="Id" name="Id">
+
+                        <div class="mb-3">
+                            <label class="fw-semibold">
+                                Chọn permission
+                            </label>
+
+                            <!-- JS đang đọc #permissionList checkbox -->
+                            <div id="permissionList"
+                                class="border rounded p-3"
+                                style="max-height:350px; overflow-y:auto;">
+
+                                {% for item in ds_permission %}
+                                <div class="form-check mb-2">
+
+                                    <!-- LƯU NAME THAY VÌ ID -->
+                                    <input class="form-check-input"
+                                        type="checkbox"
+                                        value="{{ item.Name }}"
+                                        id="per{{ item.Id }}">
+
+                                    <label class="form-check-label"
+                                        for="per{{ item.Id }}">
+                                        {{ item.Name }}
+                                    </label>
+
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary"
+                        id="btnGanPermission">Lưu</button>
+                    <button type="button" class="btn btn-secondary"
+                        data-dismiss="modal">Đóng</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
 </div>
 
 {% endblock %}

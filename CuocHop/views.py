@@ -30,11 +30,8 @@ import google.generativeai as genai
 from LichHop.M_lich_hop import M_lich_hop
 from CuocHop.M_cuoc_hop import M_cuoc_hop
 from CuocHop.nlp_noi_dung import MeetingNLP
-from CuocHop.nlp_huong_giai_quyet import OpinionNLP
+from CuocHop.nlp_gop_y import OpinionNLP
 from Admin.utils import login_required_custom, require_permission
-
-genai.configure(api_key=settings.GEMINI_API_KEY)
-model = genai.GenerativeModel("gemini-2.5-flash")
 
 @login_required_custom
 def tao_bien_ban_tu_dong(request):
@@ -43,6 +40,9 @@ def tao_bien_ban_tu_dong(request):
     return render(request, "tao-bien-ban-tu-dong.html", {
         "ds_cuoc_hop": ds_cuoc_hop
     })
+
+genai.configure(api_key=settings.GEMINI_API_KEY)
+model = genai.GenerativeModel("gemini-2.5-flash")
 
 @csrf_exempt
 def tao_bien_ban_nhap_ai(request):

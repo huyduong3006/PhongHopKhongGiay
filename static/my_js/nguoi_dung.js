@@ -150,5 +150,69 @@
             });
         });
 
+
+        // ============================
+        // QUẢN LÝ QUYỀN NGƯỜI DÙNG
+        // ============================
+        $(document).on("click", ".btnPermission", function () {
+
+            var id = $(this).data("id");
+
+            $("#formPermission").attr("data-id", id);
+
+            // bỏ check cũ
+            $("#permissionList input[type='checkbox']").prop("checked", false);
+
+            $("#modalPermission").modal("show");
+
+            $.ajax({
+                url: `/admin/dsPermissionCuaNguoiDung/${id}/`,
+                type: "GET",
+                success: function (res) {
+                    if (res.success) {
+                        let ds = res.permissions;
+                        ds.forEach(function (item) {
+                            $("#permissionList input[type='checkbox']").each(function () {
+
+                                if ($(this).val() == item.permission) {
+                                    $(this).prop("checked", true);
+                                }
+                            });
+                        });
+                    }
+                }
+            });
+        });
+
+        $(document).on("click", "#btnGanPermission", function () {
+            var id = $("#formPermission").attr("data-id");
+            var permissionIds = [];
+
+            // Lấy tất cả checkbox đã chọn
+            $("#permissionList input[type='checkbox']:checked").each(function () {
+                permissionIds.push($(this).val());
+            });
+            
+            $.ajax({
+                url: `/admin/ganPermission/${id}/`,
+                type: "POST",
+                data: {
+                    id: id,
+                    permissionIds: permissionIds,
+                    csrfmiddlewaretoken: csrf_token
+                },
+                traditional: true, // Đảm bảo mảng được gửi đúng định dạng
+                success: function (res) {
+                    alert(res.message);
+                    if (res.success) {
+                        $("#modalPermission").modal("hide");
+                        setTimeout(() => location.reload(), 300);
+                    }
+                },
+                error: function (xhr) {
+                    alert("Lỗi: " + xhr.responseText);
+                }
+            });
+        });
     });
 })(jQuery);

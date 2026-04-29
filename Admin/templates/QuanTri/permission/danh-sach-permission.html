@@ -1,0 +1,166 @@
+{% extends "QuanTri/layout.html" %}
+{% load static %}
+{% block content %}
+
+<div id="content" class="app-content" style="padding: 20px">
+
+    <!-- Breadcrumb -->
+    <div class="row page-titles mx-0 shadow-sm">
+        <div class="col-sm-6 p-md-0">
+            <div class="welcome-text">
+                <h4>DANH SÁCH PERMISSION</h4>
+            </div>
+        </div>
+        <div class="col-sm-6 p-md-0 d-flex justify-content-sm-end mt-2 mt-sm-0">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">Trang
+                        chủ</a></li>
+                <li class="breadcrumb-item active"><a
+                        href="javascript:void(0);">Permission</a></li>
+                <li class="breadcrumb-item active"><a
+                        href="javascript:void(0);">Danh sách permission</a></li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <!-- LIST VIEW -->
+            <div id="list-view" class="tab-pane fade active show">
+                <div class="card shadow-sm border-0">
+
+                    <!-- HEADER -->
+                    <div
+                        class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0 fw-semibold">
+                            Danh sách permission
+                        </h4>
+
+                        <a href="{% url 'admin:them-permission' %}"
+                            class="btn btn-primary btn-sm">
+                            <i class="la la-plus me-1"></i> Thêm permission
+                        </a>
+                    </div>
+
+                    <!-- BODY -->
+                    <div class="card-body">
+
+                        <div class="table-responsive">
+                            <table id="example3"
+                                class="table table-hover align-middle table-striped table-bordered mb-0">
+
+                                <!-- HEADER -->
+                                <thead class="table-light text-center">
+                                    <tr>
+                                        <th style="width:70px;">Id</th>
+                                        <th style="width:150px;">Tên permission</th>
+                                        <th style="width:120px;">Hành động</th>
+                                    </tr>
+                                </thead>
+
+                                <!-- BODY -->
+                                <tbody>
+                                    {% if ds and ds|length > 0 %}
+                                    {% for item in ds %}
+                                    <tr class="text-center">
+
+                                        <!-- Id -->
+                                        <td class="fw-semibold text-dark">
+                                            {{ item.Id }}
+                                        </td>
+
+                                        <!-- Name -->
+                                        <td class="fw-semibold text-dark">
+                                            {{ item.Name }}
+                                        </td>
+
+                                        <!-- Actions -->
+                                        <td class="text-center">
+                                            <div class="btn-group btn-group-sm">
+
+                                                <button
+                                                    class="btn btn-outline-primary btnEdit mr-1"
+                                                    data-id="{{ item.Id }}"
+                                                    title="Chỉnh sửa">
+                                                    <i class="la la-pencil"></i>
+                                                </button>
+
+                                                <button
+                                                    class="btn btn-outline-danger btnRemove mr-1"
+                                                    data-id="{{ item.Id }}"
+                                                    title="Xóa">
+                                                    <i class="la la-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="6"
+                                            class="text-center text-muted py-4">
+                                            Không có dữ liệu
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHỈNH SỬA NHÂN SỰ -->
+    <div class="modal fade" id="capNhatModalToggle" tabindex="-1"
+        aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0 rounded-3">
+
+                <div class="modal-header bg-primary">
+                    <h4 class="modal-title mb-0 text-white">CHỈNH SỬA PERMISSION</h4>
+                    <button type="button" class="close text-white"
+                        data-dismiss="modal">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="formCapNhatPermission">
+                        <input type="hidden" id="Id" name="Id">
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="fw-semibold">Tên permission</label>
+                                <input type="text" class="form-control"
+                                    id="Name" name="Name" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary"
+                        id="btnLuuCapNhat">Lưu</button>
+                    <button type="button" class="btn btn-secondary"
+                        data-dismiss="modal">Đóng</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+<script>
+    var csrf_token = '{{ csrf_token }}';
+</script>
+
+<script src="{% static 'my_js/permission.js' %}"></script>
+{% endblock %}

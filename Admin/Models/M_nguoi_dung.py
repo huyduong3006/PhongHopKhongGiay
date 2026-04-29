@@ -7,6 +7,7 @@ import os
 from django.conf import settings
 import unicodedata
 import re
+from django.http import JsonResponse
 
 class M_nguoi_dung():
     def DocFileCauHinh(self, key):
@@ -71,7 +72,8 @@ class M_nguoi_dung():
                     NgayCapNhat,
                     NguoiCapNhat,
                     HinhAnh,
-                    VaiTro
+                    VaiTro,
+                    Permission
                 FROM CT_tblNguoiDung
                 WHERE TrangThai = 1
                 ORDER BY NgayTao DESC
@@ -180,11 +182,10 @@ class M_nguoi_dung():
         id,
         hoTenMoi,
         emailMoi,
-        tenQuyenMoi,
+        vaiTroMoi,
         trangThaiMoi,
         nguoiCapNhat=None,
         hinhAnh=None,
-        vaiTro=None,
         dienThoai=None,
     ):
         try:
@@ -209,23 +210,29 @@ class M_nguoi_dung():
             # ===== ESCAPE =====
             hoTen = hoTenMoi.replace("'", "''")
             email = emailMoi.replace("'", "''") if emailMoi else None
-            tenQuyen = tenQuyenMoi.replace("'", "''") if tenQuyenMoi else None
-            vtro = vaiTro.replace("'", "''") if vaiTro else None
-            dienThoai = dienThoai.replace("'", "''") if dienThoai else None
+            vtro = vaiTroMoi.replace("'", "''") if vaiTroMoi else None
 
-            # ✅ CHỈ UPDATE ẢNH KHI CÓ
+            # ===== ẢNH =====
             set_hinh_anh = f"HinhAnh = N'{hinhAnh}'," if hinhAnh else ""
 
             tt = 1 if trangThaiMoi else 0
             ngayCapNhat = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             nguoiCapNhat = nguoiCapNhat or "Hệ thống"
 
+            role_sql = f"""
+                RoleID = (
+                    SELECT TOP 1 Id 
+                    FROM CT_tblRole 
+                    WHERE LOWER(Name) = LOWER(N'{vtro}')
+                ),
+                VaiTro = N'{vtro}',
+            """ if vtro else "RoleID = NULL, VaiTro = NULL,"
+
             chuoi_sql = f"""
                 UPDATE CT_tblNguoiDung
                 SET HoTen = N'{hoTen}',
                     Email = {f"N'{email}'" if email else "NULL"},
-                    VaiTro = {f"N'{vtro}'" if vtro else "NULL"},
-                    TenQuyen = {f"N'{tenQuyen}'" if tenQuyen else "NULL"},
+                    {role_sql}
                     {set_hinh_anh}
                     TrangThai = {tt},
                     NgayCapNhat = '{ngayCapNhat}',
@@ -380,7 +387,7 @@ class M_nguoi_dung():
                 SELECT 
                     Id, HoTen, Email, TrangThai, TrangThaiKhoa,
                     NgayTao, NguoiTao, NgayCapNhat, NguoiCapNhat,
-                    HinhAnh, VaiTro, Password, TenQuyen
+                    HinhAnh, VaiTro, Password, Permission
                 FROM CT_tblNguoiDung
                 WHERE LOWER(Email) = LOWER(?)
             """
@@ -395,7 +402,7 @@ class M_nguoi_dung():
 
             (user_id, ho_ten, email_db, trang_thai, trang_thai_khoa,
             ngay_tao, nguoi_tao, ngay_cap_nhat, nguoi_cap_nhat,
-            hinh_anh, vai_tro, password_hash, ten_quyen) = row
+            hinh_anh, vai_tro, password_hash, permission) = row
 
             # CHECK STATUS
             if int(trang_thai_khoa) == 1:
@@ -419,7 +426,7 @@ class M_nguoi_dung():
                     "HoTen": ho_ten,
                     "Email": email_db,
                     "VaiTro": vai_tro,
-                    "TenQuyen": ten_quyen,
+                    "Permission": permission
                 }
             }
 
@@ -704,7 +711,7 @@ class M_nguoi_dung():
             print("Lỗi cập nhật vai trò:", str(ex))
             return -99
         
-    def dsPhanQuyen(self):
+    def ganPermission(self, user_id, permission_ids):
         try:
             dbConnect = self.DocFileCauHinh("DB_PHONG_HOP_KHONG_GIAY")
             if not dbConnect:
@@ -721,18 +728,58 @@ class M_nguoi_dung():
                 _pass
             )
 
-            chuoi_sql = """
-                SELECT 
-                    Id,
-                    TenQuyen,
-                    TrangThai,
-                    NgayTao,
-                    NguoiTao,
-                    NgayCapNhat,
-                    NguoiCapNhat
-                FROM CT_tblPhanQuyen
-                WHERE TrangThai = 1
-                ORDER BY NgayTao DESC
+            if not user_id:
+                return -1
+
+            # list => chuỗi
+            permission_text = ",".join(map(str, permission_ids))
+
+            sql = """
+                UPDATE CT_tblNguoiDung
+                SET Permission = ?, NgayCapNhat = GETDATE()
+                WHERE Id = ?
+            """
+
+            db.connect()
+
+            # ép kiểu int tránh lỗi WHERE
+            n = db.execute_params(sql, (permission_text, int(user_id)))
+
+            db.deconnect()
+
+            return n
+
+        except Exception as ex:
+            print("Lỗi gán permission:", str(ex))
+            return -99
+        
+    def dsPermissionCuaNguoiDung(self, user_id):
+        try:
+            dbConnect = self.DocFileCauHinh("DB_PHONG_HOP_KHONG_GIAY")
+            if not dbConnect:
+                raise Exception("Không tìm thấy cấu hình DB")
+
+            token = dbConnect["password"]
+            security = Security()
+            _pass = security.decrypt(settings.THEKEY, str.encode(token))
+
+            db = database(
+                dbConnect["server"],
+                dbConnect["db"],
+                dbConnect["username"],
+                _pass
+            )
+
+            # Permission của user đang lưu chuỗi:
+            # VD: xem_user,them_user,xoa_user
+
+            chuoi_sql = f"""
+                SELECT p.Id, p.Name
+                FROM CT_tblNguoiDung u
+                CROSS APPLY STRING_SPLIT(u.Permission, ',') s
+                INNER JOIN CT_tblPermission p
+                    ON LTRIM(RTRIM(s.value)) = p.Name
+                WHERE u.Id = {user_id}
             """
 
             db.set_sql(chuoi_sql)
@@ -740,226 +787,17 @@ class M_nguoi_dung():
             rows = db.fetchall()
             db.deconnect()
 
-            return rows
+            data = []
+
+            if rows:
+                for row in rows:
+                    data.append({
+                        "Id": row[0],
+                        "Permission": row[1]
+                    })
+
+            return data
 
         except Exception as ex:
-            print("Lỗi khi lấy danh sách phân quyền:", str(ex))
+            print("Lỗi khi lấy permission của người dùng:", str(ex))
             return []
-    
-    def xoaPhanQuyen(self, id):
-        try:
-            dbConnect = self.DocFileCauHinh("DB_PHONG_HOP_KHONG_GIAY")
-            if not dbConnect:
-                raise Exception("Không tìm thấy cấu hình DB")
-
-            token = dbConnect["password"]
-            security = Security()
-            _pass = security.decrypt(settings.THEKEY, str.encode(token))
-
-            db = database(dbConnect["server"], dbConnect["db"], dbConnect["username"], _pass)
-
-            chuoi_sql = f"""
-                UPDATE CT_tblPhanQuyen
-                SET TrangThai = 0
-                WHERE Id = {id}
-            """
-
-            db.set_sql(chuoi_sql)
-            db.connect()
-            n = db.run()
-            db.deconnect()
-
-            return n
-
-        except Exception as ex:
-            print("Lỗi khi xóa phân quyền:", str(ex))
-            return -1
-        
-    def thongTinPhanQuyen(self, id):
-        try:
-            dbConnect = self.DocFileCauHinh("DB_PHONG_HOP_KHONG_GIAY")
-            if not dbConnect:
-                raise Exception("Không tìm thấy cấu hình DB")
-
-            token = dbConnect["password"]
-            security = Security()
-            _pass = security.decrypt(settings.THEKEY, str.encode(token))
-
-            db = database(
-                dbConnect["server"],
-                dbConnect["db"],
-                dbConnect["username"],
-                _pass
-            )
-
-            chuoi_sql = """
-                SELECT 
-                    Id,
-                    TenQuyen,
-                    TrangThai,
-                    NgayTao,
-                    NguoiTao,
-                    NgayCapNhat,
-                    NguoiCapNhat
-                FROM CT_tblPhanQuyen
-                WHERE Id = ?
-            """
-
-            db.connect()
-            db.cursor.execute(chuoi_sql, (id,))
-            row = db.cursor.fetchone()
-            db.deconnect()
-
-            if not row:
-                return None
-
-            return {
-                "Id": row[0],
-                "TenQuyen": row[1],
-                "TrangThai": 1 if row[2] in (True, 1, "1") else 0,
-                "NgayTao": row[3],
-                "NguoiTao": row[4],
-                "NgayCapNhat": row[5],
-                "NguoiCapNhat": row[6],
-            }
-
-        except Exception as ex:
-            print("Lỗi khi lấy thông tin phân quyền:", str(ex))
-            return None
-        
-    def capNhatPhanQuyen(
-        self,
-        id,
-        tenQuyenMoi,
-        trangThaiMoi,
-        nguoiCapNhat=None,
-    ):
-        try:
-            if not tenQuyenMoi:
-                raise Exception("Tên quyền không được để trống")
-
-            dbConnect = self.DocFileCauHinh("DB_PHONG_HOP_KHONG_GIAY")
-            if not dbConnect:
-                raise Exception("Không tìm thấy cấu hình DB")
-
-            token = dbConnect["password"]
-            security = Security()
-            _pass = security.decrypt(settings.THEKEY, str.encode(token))
-
-            db = database(dbConnect["server"], dbConnect["db"], dbConnect["username"], _pass)
-
-            tenQuyen = tenQuyenMoi.replace("'", "''")
-
-            tt = 1 if trangThaiMoi else 0
-            ngayCapNhat = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            nguoiCapNhat = nguoiCapNhat or "Hệ thống"
-
-            chuoi_sql = f"""
-                UPDATE CT_tblPhanQuyen
-                SET TenQuyen = N'{tenQuyen}',
-                    TrangThai = {tt},
-                    NgayCapNhat = '{ngayCapNhat}',
-                    NguoiCapNhat = N'{nguoiCapNhat}'
-                WHERE Id = {id}
-            """
-
-            db.set_sql(chuoi_sql)
-            db.connect()
-            n = db.run()
-            db.deconnect()
-
-            return n
-
-        except Exception as ex:
-            print("Lỗi khi cập nhật phân quyền:", str(ex))
-            return -1
-        
-    def themPhanQuyen(
-        self,
-        tenQuyen,
-        trangThai=True,
-        nguoiTao=None,
-        nguoiCapNhat=None,
-    ):
-        try:
-            nguoiTao = nguoiTao or "admin"
-            nguoiCapNhat = nguoiCapNhat or nguoiTao
-
-            ngayTao = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            ngayCapNhat = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-            dbConnect = self.DocFileCauHinh("DB_PHONG_HOP_KHONG_GIAY")
-            if not dbConnect:
-                raise Exception("Không tìm thấy cấu hình DB")
-
-            _pass = Security().decrypt(
-                settings.THEKEY,
-                str.encode(dbConnect["password"])
-            )
-
-            db = database(
-                dbConnect["server"],
-                dbConnect["db"],
-                dbConnect["username"],
-                _pass
-            )
-
-            def esc(val):
-                if not val:
-                    return None
-                return str(val).replace("'", "''")
-
-            tenQuyen = esc(tenQuyen)
-
-            if not tenQuyen:
-                return -6
-
-            # ===== CHECK TRÙNG =====
-            sql_check = f"""
-                SELECT COUNT(*)
-                FROM CT_tblPhanQuyen
-                WHERE LOWER(TenQuyen) = LOWER(N'{tenQuyen}')
-            """
-
-            db.set_sql(sql_check)
-            db.connect()
-            row = db.fetchone()
-            db.deconnect()
-
-            if row and row[0] > 0:
-                return -3
-
-            tt = 1 if trangThai else 0
-
-            # ===== INSERT =====
-            sql_insert = f"""
-            INSERT INTO CT_tblPhanQuyen
-            (
-                TenQuyen,
-                TrangThai,
-                NgayTao,
-                NguoiTao,
-                NgayCapNhat,
-                NguoiCapNhat
-            )
-            VALUES
-            (
-                N'{tenQuyen}',
-                {tt},
-                '{ngayTao}',
-                N'{nguoiTao}',
-                '{ngayCapNhat}',
-                N'{nguoiCapNhat}'
-            )
-            """
-
-            db.set_sql(sql_insert)
-            db.connect()
-            result = db.run()
-            db.deconnect()
-
-            return result
-
-        except Exception as ex:
-            print("Lỗi thêm phân quyền:", ex)
-            return -1

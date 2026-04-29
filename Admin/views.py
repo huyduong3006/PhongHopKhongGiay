@@ -1,18 +1,20 @@
 from django.shortcuts import redirect, render
 from Admin.Models.M_nguoi_dung import M_nguoi_dung
 from Admin.utils import login_required_custom
-from Admin.utils import role_required
 from Admin.Models.M_nhan_su import M_nhan_su 
 from django.contrib import messages
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
+from Admin.utils import require_permission
 
 @login_required_custom
+# @require_permission("trang-admin")
 def index(request):
     return render(request, 'QuanTri/index.html')
 
 def khong_co_quyen(request):
     return render(request, 'QuanTri/khong-co-quyen.html')
+
 @login_required_custom
 def doi_mat_khau(request):
     user_model = M_nguoi_dung()

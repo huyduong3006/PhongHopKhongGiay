@@ -142,7 +142,7 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'huybehotlu123@gmail.com'
 EMAIL_HOST_PASSWORD = 'dsju oahy cutr xgrk'
 
-GEMINI_API_KEY = "AIzaSyCfL_QDyyalzo9OjMmkph_4FqVlROQzj-4"
+GEMINI_API_KEY = "AIzaSyBefIpAiF6ttAAhCFUa2biMVtrASgLDYgQ"
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",

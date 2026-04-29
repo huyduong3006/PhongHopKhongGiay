@@ -243,6 +243,48 @@
                     <li>
                         <a class="has-arrow" href="javascript:void(0)" aria-expanded="false">
                             <i class="la la-th-list"></i>
+                            <span class="nav-text">Role</span>
+                        </a>
+
+                        <ul aria-expanded="false">
+                            <li>
+                                <a href="{% url 'admin:danh-sach-role' %}">
+                                    Danh sách vai trò
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'admin:them-role' %}">
+                                    Thêm vai trò
+                                </a>
+                            </li>
+                            
+                        </ul>
+                    </li>
+
+                    <li>
+                        <a class="has-arrow" href="javascript:void(0)" aria-expanded="false">
+                            <i class="la la-th-list"></i>
+                            <span class="nav-text">Permission</span>
+                        </a>
+
+                        <ul aria-expanded="false">
+                            <li>
+                                <a href="{% url 'admin:danh-sach-permission' %}">
+                                    Danh sách permission
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'admin:them-permission' %}">
+                                    Thêm permission
+                                </a>
+                            </li>
+                            
+                        </ul>
+                    </li>
+
+                    <li>
+                        <a class="has-arrow" href="javascript:void(0)" aria-expanded="false">
+                            <i class="la la-th-list"></i>
                             <span class="nav-text">Khác</span>
                         </a>
 
@@ -250,11 +292,6 @@
                             <li>
                                 <a href="{% url 'admin:reset-mat-khau' %}">
                                     Reset mật khẩu
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{% url 'admin:danh-sach-phan-quyen' %}">
-                                    Danh sách phân quyền truy cập trang
                                 </a>
                             </li>
                         </ul>

@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from Admin.utils import login_required_custom
-from Admin.utils import role_required
+from Admin.utils import role_required, require_permission
 from LichHop.M_lich_hop import M_lich_hop
 # Create your views here.
 

@@ -66,28 +66,67 @@
     </div>
     <div id="main-wrapper">
 
-      <div class="nav-header">
-        <a href="index.html" class="brand-logo">
-          <img class="logo-abbr" src="{% static '' %}images/logo-white-2.png"
-            alt>
-          <img class="logo-compact"
-            src="{% static '' %}images/logo-text-white.png" alt>
-          <img class="brand-title"
-            src="{% static '' %}images/logo-text-white.png" alt>
-        </a>
-
-        <div class="nav-control">
-          <div class="hamburger">
-            <span class="line"></span><span class="line"></span><span
-              class="line"></span>
-          </div>
-        </div>
+      <div class="nav-header shadow-sm">
+          <a href="index.html" class="brand-logo d-flex justify-content-center align-items-center w-100">
+              <img src="{% static '' %}images/logo.png"
+                  alt="Logo"
+                  class="brand-img">
+          </a>
       </div>
+
+      <style>
+        /* ===== HEADER LOGO ===== */
+        .nav-header{
+            height: 80px;
+            background: #fff;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+        }
+
+        /* Logo container */
+        .brand-logo{
+            width: 100%;  
+            height: 100%;
+            transition: 0.3s ease;
+        }
+
+        /* Logo image */
+        .brand-img{
+            max-height: 62px;
+            width: auto;
+            object-fit: contain;
+            transition: 0.3s ease;
+
+            /* viền đơn giản */
+            padding: 4px 10px;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 10px;
+        background: #ffffff;}
+
+        /* Hover nhẹ */
+        .brand-logo:hover .brand-img{
+            transform: scale(1.03);
+            border-color: rgba(0,0,0,0.14);
+        }
+      </style>
       <div class="header">
         <div class="header-content">
           <nav class="navbar navbar-expand">
             <div class="collapse navbar-collapse justify-content-between">
-              <div class="header-left">
+              <div class="d-flex align-items-center justify-content-center w-100">
+
+                <!-- Text only -->
+                <div class="text-center lh-1">
+                    <div id="clock-date"
+                        style="color:#7faee6; font-size:12px; letter-spacing:0.5px; font-weight:500;">
+                    </div>
+                    <div id="clock-time"
+                        style="color:#2f6fb3; font-weight:700; font-size:16px; letter-spacing:1px;">
+                    </div>
+                </div>
               </div>
 
               <ul class="navbar-nav header-right">
@@ -105,34 +144,6 @@
                     </svg>
                     <div class="pulse-css"></div>
                   </a>
-                  <div class="dropdown-menu dropdown-menu-right">
-                    <ul class="list-unstyled">
-                      <li class="media dropdown-item">
-                        <span class="success"><i class="ti-user"></i></span>
-                        <div class="media-body">
-                          <a href="#">
-                            <p><strong>Trưởng phòng A</strong> đã duyệt lịch họp
-                              <strong>giao ban</strong> Sáng nay.</p>
-                          </a>
-                        </div>
-                        <span class="notify-time">3:20 am</span>
-                      </li>
-                      <li class="media dropdown-item">
-                        <span class="primary"><i
-                            class="ti-shopping-cart"></i></span>
-                        <div class="media-body">
-                          <a href="#">
-                            <p><strong>Hệ thống</strong> đã rút trích 5 Action
-                              Item
-                              từ biên bản họp.</p>
-                          </a>
-                        </div>
-                        <span class="notify-time">3:20 am</span>
-                      </li>
-                    </ul>
-                    <a class="all-notification" href="#">Xem tất cả thông báo
-                      <i class="ti-arrow-right"></i></a>
-                  </div>
                 </li>
                 <li class="nav-item dropdown header-profile">
                   <a class="nav-link" href="#" role="button"
@@ -247,14 +258,16 @@
                     Khởi tạo cuộc họp
                   </a>
                 </li>
-                <li>
-                  <a href="{% url 'cuoc-hop:tao-bien-ban-tu-dong' %}">
-                    Tạo biên bản cuộc họp
-                  </a>
-                </li>
+                
                 <li>
                   <a href="{% url 'cuoc-hop:diem-danh-cuoc-hop' %}">
                     Điểm danh cuộc họp
+                  </a>
+                </li>
+
+                <li>
+                  <a href="{% url 'cuoc-hop:tao-bien-ban-tu-dong' %}">
+                    Tạo biên bản cuộc họp
                   </a>
                 </li>
               </ul>
@@ -351,6 +364,28 @@
     <script src="{% static 'js/custom.min.js' %}"></script>
     <script src="{% static 'js/dlabnav-init.js' %}"></script>
     <script src="{% static 'js/styleSwitcher.js' %}"></script>
+    <script>
+      function updateClock() {
+      const now = new Date();
+
+      const dateString =
+      String(now.getDate()).padStart(2, '0') + "-" +
+      String(now.getMonth() + 1).padStart(2, '0') + "-" +
+      now.getFullYear();
+
+      const timeString =
+      String(now.getHours()).padStart(2, '0') + ":" +
+      String(now.getMinutes()).padStart(2, '0') + ":" +
+      String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById("clock-date").innerText = dateString;
+      document.getElementById("clock-time").innerText = timeString;
+      }
+
+      setInterval(updateClock, 1000);
+      updateClock();
+
+  </script>
     {% block javascript %}
     {% endblock %}
   </body>

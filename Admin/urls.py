@@ -3,7 +3,7 @@ from django.urls import path
 from CuocHop import views
 from LichHop import views
 from . import views
-from Admin.Views import views_nguoi_dung, views_nhan_su, views_phong_ban, views_phong_hop
+from Admin.Views import views_nguoi_dung, views_nhan_su, views_permission, views_phong_ban, views_phong_hop, views_role
 
 app_name = 'admin'
 
@@ -25,12 +25,21 @@ urlpatterns = [
     path('dang-nhap/', views_nguoi_dung.dang_nhap, name='dang-nhap'),
     path("khoa-nguoi-dung/<int:id>/", views_nguoi_dung.khoa_nguoi_dung, name="khoa-nguoi-dung"),
     path("mo-khoa-nguoi-dung/<int:id>/", views_nguoi_dung.mo_khoa_nguoi_dung, name="mo-khoa-nguoi-dung"),
-    path('phan-quyen/', views_nguoi_dung.phan_quyen, name='phan-quyen'),
-    path('danh-sach-phan-quyen/', views_nguoi_dung.danh_sach_phan_quyen, name='danh-sach-phan-quyen'),
-    path('them-phan-quyen/', views_nguoi_dung.them_phan_quyen, name='them-phan-quyen'),
-    path('xoa-phan-quyen/<int:id>/', views_nguoi_dung.xoa_phan_quyen, name='xoa-phan-quyen'),
-    path('cap-nhat-phan-quyen/', views_nguoi_dung.cap_nhat_phan_quyen, name='cap-nhat-phan-quyen'),
-    path('thong-tin-phan-quyen/<int:id>/', views_nguoi_dung.thong_tin_phan_quyen, name='thong-tin-phan-quyen'),
+    path('ganPermission/<int:id>/', views_nguoi_dung.ganPermission, name='ganPermission'),
+    path('dsPermissionCuaNguoiDung/<int:id>/', views_nguoi_dung.dsPermissionCuaNguoiDung, name='dsPermissionCuaNguoiDung'),
+    # Role
+    path('danh-sach-role/', views_role.danh_sach_role, name='danh-sach-role'),
+    path('them-role/', views_role.them_role, name='them-role'),
+    path('xoa-role/<int:id>/', views_role.xoa_role, name='xoa-role'),
+    path('cap-nhat-role/', views_role.cap_nhat_role, name='cap-nhat-role'),
+    path('thong-tin-role/<int:id>/', views_role.thong_tin_role, name='thong-tin-role'),
+    
+    # Permission
+    path('danh-sach-permission/', views_permission.danh_sach_permission, name='danh-sach-permission'),
+    path('them-permission/', views_permission.them_permission, name='them-permission'),
+    path('xoa-permission/<int:id>/', views_permission.xoa_permission, name='xoa-permission'),
+    path('cap-nhat-permission/', views_permission.cap_nhat_permission, name='cap-nhat-permission'),
+    path('thong-tin-permission/<int:id>/', views_permission.thong_tin_permission, name='thong-tin-permission'),
 
     # Nhân sự
     path('danh-sach-nhan-su/', views_nhan_su.danh_sach_nhan_su, name='danh-sach-nhan-su'),

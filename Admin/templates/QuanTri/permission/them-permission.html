@@ -1,0 +1,76 @@
+{% extends "QuanTri/layout.html" %}
+{% load static %}
+{% block content %}
+
+<div id="content" class="app-content" style="padding: 20px">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item">
+                <a href="" class="text-decoration-none">Quản lý permission</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Thêm mới permission</li>
+        </ol>
+    </nav>
+
+    <!-- Tiêu đề -->
+    <h3 class="fw-bold mb-4 text-center">THÊM MỚI PERMISSION</h3>
+
+    <!-- Form -->
+    <form method="post" action="" class="p-4 border rounded bg-white" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-4">
+
+            <!-- Tên permission -->
+            <div class="col-md-12">
+                <label for="Name" class="form-label fw-semibold">Tên permission</label>
+                <input type="text" class="form-control" id="Name" name="Name"
+                       value="{{ form.Name.value|default_if_none:'' }}"
+                       placeholder="Ví dụ: danh-sach-nguoi-dung" required />
+            </div>
+        </div>
+
+        <!-- Nút hành động -->
+        <div class="text-center mt-4">
+            <button type="submit" id="btnLuu" class="btn btn-primary px-5 me-2">
+                <i class="bi bi-save"></i> Lưu
+            </button>
+            <a href="/admin/danh-sach-permission/" class="btn btn-secondary px-5">
+                <i class="bi bi-x-circle"></i> Hủy
+            </a>
+        </div>
+    </form>
+
+    <!-- Modal thông báo -->
+    <div class="modal fade" id="exampleModalCenter">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thông báo</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="mTBThem">
+                    ...
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                        data-dismiss="modal"
+                        id="btnCloseModalHeader">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+<script src="{% static '' %}my_js/them_permission.js"></script>
+<script>
+    document.getElementById('btnCloseModalHeader').addEventListener('click', function() {
+        window.location.href = '/admin/danh-sach-permission/';
+    });
+</script>
+{% endblock %}

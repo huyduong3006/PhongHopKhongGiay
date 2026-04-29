@@ -25,8 +25,10 @@ from django.core.files.storage import default_storage
 import torch
 from django.http import HttpResponse
 import subprocess
-
-
+import tempfile
+import noisereduce as nr
+import soundfile as sf
+import numpy as np
 def ghi_am(request):
     return render(request, "ghi_am.html")
 
@@ -342,104 +344,140 @@ def file_to_text(request):
         "cuoc_hop": cuoc_hop
     })
 
-def upload_file(file_obj):
-        def read_file(file_obj,chunk_size=5242880):
-            while True:
-                data=file_obj.read(chunk_size)
-                if not data:
-                    break
-                yield data
-
-        upload_response=requests.post(
-            f"{BASE_URL}/v2/upload",
-            headers={"authorization":API_KEY},
-            data=read_file(file_obj)
-        )
-
-        return upload_response.json()['upload_url']
-
 API_KEY = "9236881a067d4a8aa6c8eaa72c792c74"
 BASE_URL = "https://api.assemblyai.com"
 
-@csrf_exempt
-def transcribe_audio(request):
-    audio_file=None
-    # upload file mới
-    if 'audio' in request.FILES:
-        audio_file=request.FILES['audio']
+def clean_audio(audio_file_obj):
+    """
+    Đọc file audio, khử tạp âm và trả về path file đã làm sạch (WAV).
+    audio_file_obj: file-like object (InMemoryUploadedFile hoặc file đã mở)
+    """
+    # Ghi tạm file gốc ra disk để soundfile đọc được
+    suffix = ".wav"
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp_in:
+        tmp_in.write(audio_file_obj.read())
+        tmp_in_path = tmp_in.name
 
-    # chọn file từ DB
-    elif request.POST.get("file_url"):
-        file_url=request.POST.get("file_url")
-        path=os.path.join(settings.MEDIA_ROOT,file_url)
-        if not os.path.exists(path):
-            return JsonResponse(
-                {"error":"File không tồn tại"},
-                status=404
-            )
+    # Đọc dữ liệu audio
+    data, sample_rate = sf.read(tmp_in_path)
 
-        audio_file=open(path,"rb")
-    else:
-        return JsonResponse(
-            {"error":"Chưa chọn file"},
-            status=400
-        )
+    # Nếu stereo thì chuyển sang mono
+    if data.ndim > 1:
+        data = np.mean(data, axis=1)
 
-    audio_url=upload_file(audio_file)
-    headers={
-        "authorization":API_KEY,
-        "content-type":"application/json"
-    }
-
-    data={
-        "audio_url":audio_url,
-        "language_code":"vi",
-        "speech_models":[
-            "universal-3-pro",
-            "universal-2"
-        ],
-        "speaker_labels":True
-    }
-
-    response=requests.post(
-        BASE_URL+"/v2/transcript",
-        json=data,
-        headers=headers
+    # --- Khử tạp âm ---
+    # prop_decrease=0.75: giảm 75% tạp âm, tăng lên 1.0 nếu muốn mạnh hơn
+    # stationary=True: phù hợp tạp âm nền đều (quạt, điều hoà, hiss)
+    reduced = nr.reduce_noise(
+        y=data,
+        sr=sample_rate,
+        stationary=True,
+        prop_decrease=0.75,
     )
 
-    transcript_id=response.json()['id']
-    polling_endpoint=BASE_URL+"/v2/transcript/"+transcript_id
+    # Ghi file đã làm sạch ra file tạm mới
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp_out:
+        tmp_out_path = tmp_out.name
 
-    while True:
-        transcription_result=requests.get(
-            polling_endpoint,
-            headers=headers
+    sf.write(tmp_out_path, reduced, sample_rate)
 
-        ).json()
+    # Dọn file tạm gốc
+    os.unlink(tmp_in_path)
 
-        if transcription_result['status']=="completed":
-            full_text=transcription_result['text']
-            speaker_text=""
+    return tmp_out_path  # caller chịu trách nhiệm xoá file này
 
-            if transcription_result.get('utterances'):
-                for utt in transcription_result['utterances']:
-                    speaker_text+=f"Người nói {utt['speaker']}: {utt['text']}\n"
+def upload_file(audio_file):
+    """Upload file lên AssemblyAI, trả về audio_url."""
+    headers = {"authorization": API_KEY}
+    response = requests.post(
+        BASE_URL + "/v2/upload",
+        headers=headers,
+        data=audio_file,
+    )
+    return response.json()["upload_url"]
 
-            # đóng file nếu mở từ DB
-            try:
-                audio_file.close()
-            except:
-                pass
 
-            return JsonResponse({
-                "text":full_text,
-                "speaker_text":speaker_text
-            })
+@csrf_exempt
+def transcribe_audio(request):
+    audio_file = None
+    tmp_cleaned_path = None  # theo dõi để dọn dẹp sau
 
-        elif transcription_result['status']=="error":
-            return JsonResponse({
-                "error":transcription_result['error']
-            },status=500)
+    # --- Lấy file từ request ---
+    if "audio" in request.FILES:
+        audio_file = request.FILES["audio"]
 
-        time.sleep(3)
+    elif request.POST.get("file_url"):
+        file_url = request.POST.get("file_url")
+        path = os.path.join(settings.MEDIA_ROOT, file_url)
+        if not os.path.exists(path):
+            return JsonResponse({"error": "File không tồn tại"}, status=404)
+        audio_file = open(path, "rb")
+    else:
+        return JsonResponse({"error": "Chưa chọn file"}, status=400)
 
+    try:
+        # ── BƯỚC MỚI: Làm sạch tạp âm ──────────────────────────────────────
+        tmp_cleaned_path = clean_audio(audio_file)
+        clean_file = open(tmp_cleaned_path, "rb")
+        # ────────────────────────────────────────────────────────────────────
+
+        audio_url = upload_file(clean_file)
+        clean_file.close()
+
+        headers = {
+            "authorization": API_KEY,
+            "content-type": "application/json",
+        }
+
+        data = {
+            "audio_url": audio_url,
+            "language_code": "vi",
+            "speech_models":[
+                "universal-3-pro",
+                "universal-2"
+            ],   
+            "speaker_labels": True,
+        }
+
+        # Gửi job transcription
+        response = requests.post(
+            BASE_URL + "/v2/transcript",
+            json=data,
+            headers=headers,
+        )
+        transcript_id = response.json()["id"]
+        polling_endpoint = BASE_URL + "/v2/transcript/" + transcript_id
+
+        # Polling cho đến khi xong
+        while True:
+            transcription_result = requests.get(
+                polling_endpoint, headers=headers
+            ).json()
+
+            if transcription_result["status"] == "completed":
+                full_text = transcription_result["text"]
+                speaker_text = ""
+
+                if transcription_result.get("utterances"):
+                    for utt in transcription_result["utterances"]:
+                        speaker_text += f"Người nói {utt['speaker']}: {utt['text']}\n"
+
+                return JsonResponse({"text": full_text, "speaker_text": speaker_text})
+
+            elif transcription_result["status"] == "error":
+                return JsonResponse(
+                    {"error": transcription_result["error"]}, status=500
+                )
+
+            time.sleep(3)
+
+    finally:
+        # Đóng file DB nếu có
+        try:
+            audio_file.close()
+        except Exception:
+            pass
+
+        # Xoá file WAV tạm đã làm sạch
+        if tmp_cleaned_path and os.path.exists(tmp_cleaned_path):
+            os.unlink(tmp_cleaned_path)

@@ -2,6 +2,8 @@ import traceback
 
 from django.shortcuts import redirect, render
 from Admin.Models.M_nguoi_dung import M_nguoi_dung
+from Admin.Models.M_role import M_role
+from Admin.Models.M_permission import M_permission
 from Admin.utils import login_required_custom
 # Create your views here.
 from django.http import JsonResponse
@@ -17,9 +19,18 @@ def danh_sach_nguoi_dung(request):
     m = M_nguoi_dung()
     ds = m.dsNguoiDung()
 
-    ds_phan_quyen = m.dsPhanQuyen()
+    mRole = M_role()
+    ds_role = mRole.dsRole()
+
+    mPer = M_permission()
+    ds_permission = mPer.dsPermission()
     
-    return render(request, 'QuanTri/nguoi-dung/danh-sach-nguoi-dung.html', {"ds": ds, "ds_phan_quyen": ds_phan_quyen})
+    return render(request, 'QuanTri/nguoi-dung/danh-sach-nguoi-dung.html', 
+    {
+        "ds": ds, 
+        "ds_role": ds_role, 
+        "ds_permission": ds_permission,
+    })
 
 @login_required_custom
 def them_nguoi_dung(request):
@@ -171,7 +182,6 @@ def cap_nhat_nguoi_dung(request):
             hoTen = request.POST.get("HoTen")
             email = request.POST.get("Email")
             vaiTro = request.POST.get("VaiTro")
-            tenQuyen = request.POST.get("TenQuyen")
             trangThai = request.POST.get("TrangThai") == "1"
             nguoiCapNhat = request.session.get("HoTen", "Hệ thống")
 
@@ -206,11 +216,10 @@ def cap_nhat_nguoi_dung(request):
                 id=id,
                 hoTenMoi=hoTen,
                 emailMoi=email,
-                tenQuyenMoi=tenQuyen,
                 trangThaiMoi=trangThai,
                 nguoiCapNhat=nguoiCapNhat,
                 hinhAnh=hinh_anh_path,
-                vaiTro=vaiTro,
+                vaiTroMoi=vaiTro,
             )
 
             if kq > 0:
@@ -262,7 +271,7 @@ def dang_nhap(request):
                 request.session["HoTen"] = data.get("HoTen")
                 request.session["Email"] = data.get("Email")
                 request.session["VaiTro"] = data.get("VaiTro")
-                request.session["TenQuyen"] = data.get("TenQuyen", "")
+                request.session["Permission"] = data.get("Permission")
 
                 # ================= NHÂN SỰ =================
                 nhan_su = mnd.layNhanSuTheoEmail(email)
@@ -335,194 +344,60 @@ def mo_khoa_nguoi_dung(request, id):
                 return JsonResponse({"success": False, "message": "Không thể mở khóa người dùng!"})
         except Exception as ex:
             return JsonResponse({"success": False, "message": str(ex)})
-        
+
 @login_required_custom
-# @role_required(["admin"])  # chỉ admin được phân quyền
-def phan_quyen(request):
-
-    m = M_nguoi_dung()
-
-    # ===== GET: load danh sách =====
-    if request.method == "GET":
-        ds = m.dsNguoiDung()
-
-        return render(request, "QuanTri/nguoi-dung/phan-quyen.html", {
-            "ds_nguoi_dung": ds
-        })
-
-    # ===== POST: cập nhật =====
+def ganPermission(request, id):
     if request.method == "POST":
         try:
-            email = request.POST.get("Email")
-            vai_tro = request.POST.get("VaiTro")
+            permission_ids = request.POST.getlist("permissionIds")
 
-            kq = m.capNhatVaiTro(email, vai_tro)
+            if not permission_ids:
+                return JsonResponse({
+                    "success": False,
+                    "message": "Vui lòng chọn permission!"
+                })
+
+            m = M_nguoi_dung()
+            kq = m.ganPermission(id, permission_ids)
 
             if kq > 0:
                 return JsonResponse({
                     "success": True,
-                    "message": f"Cập nhật vai trò thành công ({vai_tro})"
+                    "message": "Gán permission thành công!"
                 })
-
-            elif kq == 0:
+            else:
                 return JsonResponse({
                     "success": False,
-                    "message": "Không tìm thấy người dùng"
+                    "message": "Không thể gán permission!"
                 })
-
-            elif kq == -2:
-                return JsonResponse({
-                    "success": False,
-                    "message": "Vai trò không hợp lệ"
-                })
-
-            return JsonResponse({
-                "success": False,
-                "message": "Cập nhật thất bại"
-            })
 
         except Exception as ex:
             return JsonResponse({
                 "success": False,
                 "message": str(ex)
             })
-
+        
 @login_required_custom
-def danh_sach_phan_quyen(request):
-    m = M_nguoi_dung()
-    ds = m.dsPhanQuyen()
-    return render(request, 'QuanTri/nguoi-dung/danh-sach-phan-quyen.html', {"ds": ds})
-
-@login_required_custom
-def them_phan_quyen(request):
-    if request.method == "POST":
-        try:
-            m = M_nguoi_dung()
-
-            tenQuyen = request.POST.get("TenQuyen", "").strip()
-
-            trangThai = True
-            nguoiDung = request.session.get("HoTen", "Hệ thống")
-
-            kq = m.themPhanQuyen(
-                tenQuyen=tenQuyen,
-                trangThai=trangThai,
-                nguoiTao=nguoiDung,
-                nguoiCapNhat=nguoiDung
-            )
-
-            if kq > 0:
-                return JsonResponse({
-                    "success": True,
-                    "message": f"Thêm phân quyền thành công: {tenQuyen}"
-                })
-
-            elif kq == -3:
-                return JsonResponse({
-                    "success": False,
-                    "message": "Tên quyền đã tồn tại"
-                })
-
-            elif kq == -6:
-                return JsonResponse({
-                    "success": False,
-                    "message": "Tên quyền không được để trống"
-                })
-
-            return JsonResponse({
-                "success": False,
-                "message": "Không thể thêm phân quyền"
-            })
-
-        except Exception as ex:
-            tb = traceback.format_exc()
-            print("Lỗi:", tb)
-
-            return JsonResponse({
-                "success": False,
-                "message": "Lỗi hệ thống",
-                "error": str(ex)
-            }, status=500)
-
-    return render(request, "QuanTri/nguoi-dung/them-phan-quyen.html")
-
-@login_required_custom
-def thong_tin_phan_quyen(request, id):
+def dsPermissionCuaNguoiDung(request, id):
     try:
         m = M_nguoi_dung()
-        nd = m.thongTinPhanQuyen(id)
+        rows = m.dsPermissionCuaNguoiDung(id)
 
-        if not nd:
-            return JsonResponse({
-                "success": False,
-                "message": "Không tìm thấy phân quyền"
+        data = []
+        for item in rows:
+            data.append({
+                "id": item["Id"],
+                "permission": item["Permission"]
             })
-
-        data = {
-            "id": nd["Id"],
-            "tenQuyen": nd["TenQuyen"],
-            "trangThai": nd["TrangThai"] == 1,
-
-            "ngayTao": nd["NgayTao"].strftime("%d/%m/%Y %H:%M") if nd["NgayTao"] else None,
-            "nguoiTao": str(nd["NguoiTao"]) if nd["NguoiTao"] else "",
-
-            "ngayCapNhat": nd["NgayCapNhat"].strftime("%d/%m/%Y %H:%M") if nd["NgayCapNhat"] else None,
-            "nguoiCapNhat": str(nd["NguoiCapNhat"]) if nd["NguoiCapNhat"] else "",
-        }
 
         return JsonResponse({
             "success": True,
-            "dulieu": data,
+            "permissions": data
         })
 
     except Exception as ex:
-        print("Lỗi khi lấy thông tin phân quyền:", str(ex))
-
+        print("Lỗi khi lấy danh sách permission của người dùng:", str(ex))
         return JsonResponse({
             "success": False,
             "message": "Có lỗi xảy ra"
         })
-    
-@login_required_custom
-@csrf_exempt
-def xoa_phan_quyen(request, id):
-    if request.method == "POST":
-        try:
-            m = M_nguoi_dung()
-            kq = m.xoaPhanQuyen(id)
-            if kq > 0:
-                return JsonResponse({"success": True, "message": "Xóa phân quyền thành công!"})
-            else:
-                return JsonResponse({"success": False, "message": "Không thể xóa phân quyền!"})
-        except Exception as ex:
-            return JsonResponse({"success": False, "message": str(ex)})
-        
-@login_required_custom
-@csrf_exempt
-def cap_nhat_phan_quyen(request):
-    if request.method == "POST":
-        try:
-            id = request.POST.get("Id")
-            tenQuyen = request.POST.get("TenQuyen")
-            
-            trangThai = request.POST.get("TrangThai") == "1"
-            nguoiCapNhat = request.session.get("HoTen", "Hệ thống")
-
-            m = M_nguoi_dung()
-            kq = m.capNhatPhanQuyen(
-                id=id,
-                tenQuyenMoi=tenQuyen,
-                trangThaiMoi=trangThai,
-                nguoiCapNhat=nguoiCapNhat,
-           
-            )
-
-            if kq > 0:
-                return JsonResponse({"success": True, "message": "Cập nhật phân quyền thành công!"})
-            else:
-                return JsonResponse({"success": False, "message": "Không thể cập nhật phân quyền!"})
-
-        except Exception as ex:
-            return JsonResponse({"success": False, "message": str(ex)})
-
-    return JsonResponse({"success": False, "message": "Phương thức không hợp lệ!"})

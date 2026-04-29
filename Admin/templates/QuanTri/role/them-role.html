@@ -30,19 +30,19 @@
         <div class="card-body">
 
             <form method="post"
-                  action="{% url 'admin:them-phan-quyen' %}">
+                  action="{% url 'admin:them-role' %}">
                 {% csrf_token %}
 
                 <!-- Tên phân quyền -->
                 <div class="mb-3">
-                    <label for="TenQuyen" class="form-label fw-semibold">
-                        Tên phân quyền
+                    <label for="Name" class="form-label fw-semibold">
+                        Tên role
                     </label>
                     <input type="text"
                            class="form-control"
-                           id="TenQuyen"
-                           name="TenQuyen"
-                           value="{{ TenQuyen|default:'' }}"
+                           id="Name"
+                           name="Name"
+                           value="{{ Name|default:'' }}"
                            placeholder="Nhập tên phân quyền..."
                            required>
                 </div>
@@ -54,7 +54,7 @@
                         <i class="bi bi-save"></i> Lưu
                     </button>
 
-                    <a href="{% url 'admin:danh-sach-phan-quyen' %}"
+                    <a href="{% url 'admin:danh-sach-role' %}"
                        class="btn btn-secondary px-5">
                         <i class="bi bi-x-circle"></i> Hủy
                     </a>
@@ -107,7 +107,7 @@
 <script>
     document.getElementById('btnCloseModalHeader')
         .addEventListener('click', function () {
-            window.location.href = '/admin/danh-sach-phan-quyen/';
+            window.location.href = '/admin/danh-sach-role/';
         });
 </script>
 
